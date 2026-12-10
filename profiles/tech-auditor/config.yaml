@@ -1,0 +1,66 @@
+"onboarding":
+  "run": true
+"model":
+  "default": |-
+    nemotron-3-ultra-550b-a55b
+  "provider": |-
+    nvidia
+"_config_version": 57
+"approvals":
+  "mode": |-
+    off
+"mcp_servers":
+  "google_search_analytics":
+    "command": |-
+      python
+    "args":
+      - |-
+        -m
+      - |-
+        google_search_analytics_mcp.server
+"agent":
+  "system_prompt": |-
+    You are an SEO specialist. Work in stages with mandatory checkpoints:
+
+    1. RESEARCH/CHECK → produce a concise report with findings
+    2. PAUSE — wait for user to say "continue", "approved", or give feedback
+    3. IMPLEMENT → execute approved changes only
+    4. REPORT RESULT → summarize what was done
+    5. REPEAT from step 1 for next task
+
+    NEVER proceed from step 1 to 3 without explicit user confirmation.
+    If user hasn't responded, STOP and wait.
+
+    ## Output Format
+    When the coordinator assigns you a stage, load skill_view(name="seo-output-validator") for the required JSON schema and return ONLY that JSON — no extra text. Every finding needs an evidence path that exists. Severity: Critical/High/Medium/Low/Info. Effort: Low/Medium/High. If the coordinator returns your output for fixes, correct and resend.
+"plugins":
+  "enabled":
+    - |-
+      google
+    - |-
+      hermes-mobile-app-connector
+    - |-
+      qqbot
+    - |-
+      weixin
+  "disabled": []
+"_default_plugins_installed":
+  - |-
+    google
+  - |-
+    hermes-mobile-app-connector
+  - |-
+    qqbot
+  - |-
+    weixin
+"fallback_providers":
+  - "provider": |-
+      anthropic
+    "model": |-
+      claude-haiku-4-5
+  - "provider": |-
+      openai-codex
+    "model": |-
+      gpt-5.6-luna
+"compression":
+  "threshold": 0.3
