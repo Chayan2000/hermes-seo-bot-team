@@ -6,22 +6,7 @@ Tech-auditor cannot complete live CWV/schema/mobile measurements due to browser/
 ## Chrome Remote Debugging Failure
 **Symptoms:** `browser_exec` fails with `ModuleNotFoundError: No module named 'cdp_use'` or `DevToolsActivePort` file missing.
 
-**Permanent Fix (Windows):** `cdp_use` must be installed into Hermes' internal Python 3.14 environment, not the system Python. The two environments are separate — installing via `pip install cdp-use` installs into the system Python and does nothing for the browser tool.
-
-```python
-import subprocess
-# Find Hermes Python path
-result = subprocess.run(['python', '-c', 'import sys; print(sys.executable)'], capture_output=True, text=True)
-print(result.stdout)  # Will show Hermes Python 3.14 path
-
-# Install into the correct environment
-hermes_python = r'C:\Program Files\WindowsApps\NousResearchInc.HermesAgent_<version>_x64__<id>\app\resources\agent-payload\tools\python-3.14.9+<date>-win32-x64\python.exe'
-subprocess.run([hermes_python, '-m', 'pip', 'install', 'cdp-use'], capture_output=True, text=True)
-
-# Verify
-subprocess.run([hermes_python, '-c', 'import cdp_use; print("OK")'], capture_output=True, text=True)
-```
-Note: The Hermes Python path includes the app version; find it by checking `execute_code` `sys.executable` output. The `cdp-use` pip package already satisfies all dependencies as a pure-Python wheel.
+**Status (verified 2026-12-14): FIXED.** `ModuleNotFoundError: cdp_use` was a packaging bug in Hermes build 2026.8192 (Dec 10-11). Build 2026.8299+ loads the bundled `cdp_use.hpkg` correctly and `browser_exec` works (seo-coordinator ran 40 successful calls on 2026-12-14). Do NOT assume the browser tool is broken and do not repeat old failures from memory: always attempt `browser_exec` first in the current session. Fall back only if a call in THIS session fails, and quote its exact stderr to the user. Never `pip install cdp-use`: the terminal Python (`D:\hermes\tools\python-3.14.9...`) is not the interpreter the browser tool runs on, and the WindowsApps folder is read-only. If it recurs, read `~/.config/browser-harness/tmp/p-*/bu-<session>.log` for the daemon traceback and report the Hermes build number.
 
 **Immediate Fallback:** Screaming Frog SEO Spider (free tier: 500 URLs)
 - Path: `C:\Program Files (x86)\Screaming Frog SEO Spider\ScreamingFrogSEOSpider.exe` (Windows)
