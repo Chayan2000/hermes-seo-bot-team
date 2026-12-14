@@ -10,12 +10,12 @@ changes a website itself.
 
 | Profile | Role | Primary model | Fallback 1 | Fallback 2 |
 |---|---|---|---|---|
-| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | NVIDIA Nemotron 3 Ultra | Claude Sonnet 4.6 | GPT-5.6 Terra |
-| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | NVIDIA Nemotron 3 Ultra | Claude Haiku 4.5 | GPT-5.6 Luna |
-| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 4.5 | GPT-5.6 Luna |
-| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 4.5 | GPT-5.6 Luna |
-| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 4.5 | GPT-5.6 Luna |
-| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | NVIDIA Nemotron 3 Ultra | Claude Haiku 4.5 | GPT-5.6 Luna |
+| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | NVIDIA Nemotron 3 Ultra | Claude Sonnet 5.5 | GPT-5.6 Terra |
+| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | NVIDIA Nemotron 3 Ultra | Claude Haiku 5.5 | GPT-5.6 Luna |
+| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
+| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
+| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
+| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | NVIDIA Nemotron 3 Ultra | Claude Haiku 5.5 | GPT-5.6 Luna |
 
 Model IDs as NVIDIA lists them: `nvidia/nemotron-3-ultra-550b-a55b` and
 `nvidia/nemotron-3.5-lightning-30b-a3b`.
