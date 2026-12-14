@@ -1,0 +1,2 @@
+# bash fails on CRLF line endings, so keep shell scripts LF on every OS
+*.sh text eol=lf

@@ -1,62 +1,160 @@
 #!/usr/bin/env bash
-# Restore the 6-bot SEO team onto a new Hermes install.
-# Run from the repo root on the NEW device: bash setup.sh
-set -e
+# Restore the 6-bot SEO team onto a Hermes install (Windows Git Bash, macOS or Linux).
+# Run from the repo root:  bash setup.sh
+#
+# Optional environment variables:
+#   HERMES_HOME               Hermes data folder (auto-detected if unset)
+#   PYTHON                    Python that runs the Google Search Console / GA4 MCP server
+#                             (default: python3, then python)
+#   GOOGLE_OAUTH_CLIENT_FILE  Path to your Google OAuth client_secret.json; written into
+#                             each specialist's .env if that .env has no value yet
+set -euo pipefail
 
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+cd "$(dirname "$0")"
+
+SPECIALISTS=(seo-researcher seo-writer cro-specialist digital-pr tech-auditor)
+BOTS=("${SPECIALISTS[@]}" seo-coordinator)
+SPECIALIST_SKILLS=(seo-output-validator seo-quality-gates)
+COORDINATOR_SKILLS=(seo-output-validator seo-quality-gates seo-workflow-orchestrator)
+GSC_MCP_REPO="https://github.com/Chayan2000/google-search-analytics-mcp.git"
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+
+# Convert a Windows path to a POSIX one when running under Git Bash; no-op elsewhere.
+to_posix() { if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1"; else printf '%s\n' "$1"; fi; }
+# Convert to the C:/forward/slash form Hermes and Python accept on Windows; no-op elsewhere.
+to_mixed() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
+
+# --- Locate the Hermes home -------------------------------------------------
+# Hermes uses %LOCALAPPDATA%\hermes on Windows and ~/.hermes elsewhere. Ask Hermes
+# itself first so a custom location is respected.
+if [ -z "${HERMES_HOME:-}" ]; then
+  if command -v hermes >/dev/null 2>&1 && cfg="$(hermes config path 2>/dev/null | tail -n1)" && [ -n "$cfg" ]; then
+    HERMES_HOME="$(dirname "$(to_posix "$cfg")")"
+  elif [ -n "${LOCALAPPDATA:-}" ]; then
+    HERMES_HOME="$(to_posix "$LOCALAPPDATA")/hermes"
+  else
+    HERMES_HOME="$HOME/.hermes"
+  fi
+fi
+HERMES_HOME="$(to_posix "$HERMES_HOME")"
 echo "Target Hermes home: $HERMES_HOME"
+[ -d "$HERMES_HOME" ] || { echo "ERROR: $HERMES_HOME does not exist. Start Hermes once, or set HERMES_HOME." >&2; exit 1; }
 
-BOTS=(cro-specialist digital-pr seo-researcher seo-writer tech-auditor seo-coordinator)
+# --- Locate Python for the MCP server ----------------------------------------
+if [ -z "${PYTHON:-}" ]; then
+  if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then PYTHON=python3
+  elif command -v python >/dev/null 2>&1 && python -c 'import sys' >/dev/null 2>&1; then PYTHON=python
+  else PYTHON=""; fi
+fi
+if [ -n "$PYTHON" ]; then
+  # Hermes spawns the server outside this shell, so store the interpreter's absolute path.
+  PYTHON_ABS="$(to_mixed "$("$PYTHON" -c 'import sys; print(sys.executable)')")"
+  echo "MCP server Python:  $PYTHON_ABS"
+else
+  PYTHON_ABS="python"
+  echo "WARNING: no working Python found; configs will use plain 'python'. Set PYTHON and rerun."
+fi
 
 echo
-echo "=== 1. Installing the hermes-seo plugin (42+ reference SEO skills) ==="
-hermes plugins install hermes-seo --force || echo "  (already installed or failed — check manually)"
+echo "=== 1. hermes-seo plugin (reference SEO skills) ==="
+hermes plugins install hermes-seo --force || echo "  (install failed or already present: check 'hermes plugins list')"
 
 echo
-echo "=== 2. Creating profiles and copying configs ==="
+echo "=== 2. Google Search Console / GA4 MCP server ==="
+if [ -n "$PYTHON" ] && "$PYTHON" -c 'import google_search_analytics_mcp' >/dev/null 2>&1; then
+  echo "  google_search_analytics_mcp already installed"
+elif [ -n "$PYTHON" ]; then
+  src="$HOME/google-search-analytics-mcp"
+  # Private repo: needs git credentials for GitHub on this device.
+  if [ ! -d "$src" ]; then
+    git clone "$GSC_MCP_REPO" "$src" || echo "  clone failed: clone $GSC_MCP_REPO to $src yourself"
+  fi
+  if [ -d "$src" ]; then
+    "$PYTHON" -m pip install -e "$src" && echo "  installed from $src"
+  fi
+else
+  echo "  skipped (no Python)"
+fi
+
+echo
+echo "=== 3. Profiles: config.yaml ==="
 for p in "${BOTS[@]}"; do
-  mkdir -p "$HERMES_HOME/profiles/$p"
-  cp "profiles/$p/config.yaml" "$HERMES_HOME/profiles/$p/config.yaml"
-  echo "  $p: config.yaml copied"
+  dest="$HERMES_HOME/profiles/$p"
+  mkdir -p "$dest"
+  if [ -f "$dest/config.yaml" ]; then
+    cp "$dest/config.yaml" "$dest/config.yaml.bak-$STAMP"
+  fi
+  # The repo stores 'command: python'; pin this device's interpreter.
+  sed "s|^    command: python\$|    command: $PYTHON_ABS|" "profiles/$p/config.yaml" > "$dest/config.yaml"
+  echo "  $p: config.yaml installed (previous copy kept as config.yaml.bak-$STAMP if one existed)"
 done
 
 echo
-echo "=== 3. Installing custom skills (orchestrator, quality gates, output validator) ==="
-mkdir -p "$HERMES_HOME/skills/seo"
-cp -r skills/seo/* "$HERMES_HOME/skills/seo/"
-# Also give the coordinator its own copy (it reads from its profile skills dir)
-mkdir -p "$HERMES_HOME/profiles/seo-coordinator/skills/seo"
-cp -r skills/seo/* "$HERMES_HOME/profiles/seo-coordinator/skills/seo/"
-echo "  done"
+echo "=== 4. Custom skills ==="
+install_skills() {  # $1 = destination skills/seo folder, rest = skill names
+  local dest="$1"; shift
+  mkdir -p "$dest"
+  for s in "$@"; do
+    rm -rf "${dest:?}/$s"
+    cp -r "skills/seo/$s" "$dest/$s"
+  done
+}
+# Each profile reads only its own skills folder, so every bot needs its own copy.
+install_skills "$HERMES_HOME/profiles/seo-coordinator/skills/seo" "${COORDINATOR_SKILLS[@]}"
+echo "  seo-coordinator: ${COORDINATOR_SKILLS[*]}"
+for p in "${SPECIALISTS[@]}"; do
+  install_skills "$HERMES_HOME/profiles/$p/skills/seo" "${SPECIALIST_SKILLS[@]}"
+  echo "  $p: ${SPECIALIST_SKILLS[*]}"
+done
+# The default (non-profile) Hermes bot reads $HERMES_HOME/skills.
+install_skills "$HERMES_HOME/skills/seo" "${COORDINATOR_SKILLS[@]}"
+echo "  default Hermes bot: ${COORDINATOR_SKILLS[*]}"
 
 echo
-echo "=== 4. Credentials — NOT copied (secrets never go in git) ==="
-echo "  Copy .env.example to each profile's .env and fill in keys:"
+echo "=== 5. Credentials (.env per profile; never committed) ==="
 for p in "${BOTS[@]}"; do
-  if [ ! -f "$HERMES_HOME/profiles/$p/.env" ]; then
-    cp .env.example "$HERMES_HOME/profiles/$p/.env"
-    echo "  $p/.env created from template — EDIT IT with real keys"
+  env_file="$HERMES_HOME/profiles/$p/.env"
+  if [ ! -f "$env_file" ]; then
+    cp .env.example "$env_file"
+    echo "  $p/.env created from template: EDIT IT with real keys"
   fi
 done
+if [ -n "${GOOGLE_OAUTH_CLIENT_FILE:-}" ]; then
+  oauth="$(to_mixed "$GOOGLE_OAUTH_CLIENT_FILE")"
+  for p in "${SPECIALISTS[@]}"; do
+    env_file="$HERMES_HOME/profiles/$p/.env"
+    if grep -qE '^GOOGLE_OAUTH_CLIENT_FILE=.+' "$env_file"; then
+      continue
+    elif grep -qE '^GOOGLE_OAUTH_CLIENT_FILE=' "$env_file"; then
+      sed -i.bak "s|^GOOGLE_OAUTH_CLIENT_FILE=\$|GOOGLE_OAUTH_CLIENT_FILE=$oauth|" "$env_file" && rm -f "$env_file.bak"
+    else
+      printf '\nGOOGLE_OAUTH_CLIENT_FILE=%s\n' "$oauth" >> "$env_file"
+    fi
+    echo "  $p/.env: GOOGLE_OAUTH_CLIENT_FILE set"
+  done
+fi
 
 echo
-echo "=== 5. Manual steps required on this device ==="
-cat <<'EOF'
-  a) Add NVIDIA_API_KEY to every profile's .env (same key can be reused).
+echo "=== 6. Manual steps required on this device ==="
+cat <<EOF
+  a) Put NVIDIA_API_KEY in every profile's .env (the same key can be reused), and
+     GOOGLE_OAUTH_CLIENT_FILE in each specialist's .env (or rerun this script with
+     GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json bash setup.sh).
+     The .env files are in: $HERMES_HOME/profiles/<bot>/.env
   b) Connect Anthropic + OpenAI/Codex ONCE at the top level:
        Hermes Desktop -> Settings -> Connected Providers -> Connect
-     (fallback_providers in each bot's config.yaml already points at
-      anthropic/claude-haiku-4-5 + claude-sonnet-4-6, and
-      openai-codex/gpt-5.6-luna + gpt-5.6-terra — just needs auth.)
-  c) Verify each bot's fallback chain works:
-       for p in cro-specialist digital-pr seo-researcher seo-writer tech-auditor seo-coordinator; do
-         hermes -p "$p" fallback check --live
+     (the fallback chains in each config.yaml already point at these providers.)
+  c) Restart the gateways so the bots pick up the new configs and skills:
+       hermes gateway restart
+  d) Verify each bot:
+       for p in ${BOTS[*]}; do
+         hermes -p "\$p" fallback check --live
+         hermes -p "\$p" skills list | grep -E 'seo-(output-validator|quality-gates|workflow-orchestrator)'
        done
-  d) Groups are Desktop-UI-only (no CLI import). Recreate manually:
-       Desktop App -> Group chats -> + -> select 6 bots -> name it -> Create
+       for p in ${SPECIALISTS[*]}; do hermes -p "\$p" mcp test google_search_analytics; done
+  e) Groups are Desktop-UI-only (no CLI import). Recreate manually:
+       Desktop App -> Group chats -> + -> select the 6 bots -> name it -> Create
      (Desktop caps a group at 6 members; do NOT add the main/default Hermes bot.)
-  e) If using the Google Search Console / GA4 MCP server, point
-     GOOGLE_OAUTH_CLIENT_FILE at a real client_secret.json on this device.
 EOF
 
 echo

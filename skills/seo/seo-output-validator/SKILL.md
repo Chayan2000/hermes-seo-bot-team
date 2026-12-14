@@ -20,7 +20,7 @@ Ensures every specialist returns the mandatory structured JSON format.
     {
       "title": "string",
       "severity": "Critical|High|Medium|Low|Info",
-      "evidence": "string (file/artifact path)",
+      "evidence": "string (file/artifact path OR URL OR API reference)",
       "recommendation": "string",
       "effort": "Low|Medium|High"
     }
@@ -40,9 +40,9 @@ Ensures every specialist returns the mandatory structured JSON format.
 | `specialist` | Must match the bot's profile name |
 | `status` | One of: complete, partial, blocked |
 | `findings[].severity` | Critical, High, Medium, Low, Info only |
-| `findings[].evidence` | Must be a real file path that exists |
+| `findings[].evidence` | Must be a real absolute file path, a URL, or an API reference with date — something you actually produced or opened |
 | `findings[].effort` | Low, Medium, High only |
-| `artifacts[]` | Array of existing file paths |
+| `artifacts[]` | Array of existing absolute file paths (inside the project folder the coordinator gave you) |
 | `next_action_needed` | Valid next stage in workflow template |
 | `blockers` | Array of strings (can be empty) |
 | `summary` | 1-3 sentences, professional tone |
@@ -72,15 +72,24 @@ Ensures every specialist returns the mandatory structured JSON format.
 }
 ```
 
+## Report-Only Mode (No Implementation)
+When user specifies report-only mode:
+- **Severity**: Critical/High/Medium/Low/Info only — **NO timelines, NO implementation language**
+- **Recommendation**: Specific actionable advice for client/manager decision-making with "why" rationale
+- **Next Action**: Valid workflow stage name with business rationale, not implementation steps
+- **Summary**: Business impact in plain language, 1-3 sentences
+
 ## Common Violations (Auto-rejected)
 
 - ❌ Plain text instead of JSON
 - ❌ Missing `evidence` field in findings
-- ❌ Evidence path doesn't exist
+- ❌ Evidence path or URL doesn't exist, is relative, or was never actually opened
 - ❌ Invented severity like "Urgent" or "Severe"
 - ❌ Vague recommendations like "fix it"
 - ❌ Summary longer than 3 sentences
 - ❌ `next_action_needed` not in workflow template
+- ❌ **Report-only mode**: Timeline language ("Week 1", "by Day 3", "Q1") in severity, recommendation, or next_action_needed
+- ❌ **Report-only mode**: Implementation steps ("add code", "deploy", "configure") instead of client/manager decision actions
 
 ## Coordinator Integration
 

@@ -1,68 +1,61 @@
-"onboarding":
-  "run": true
-"model":
-  "default": |-
-    nvidia/nemotron-3.5-lightning-30b-a3b
-  "provider": |-
-    nvidia
-  "base_url": |-
-    https://integrate.api.nvidia.com/v1
-"_config_version": 57
-"approvals":
-  "mode": |-
-    off
-"mcp_servers":
-  "google_search_analytics":
-    "command": |-
-      C:/Users/Tester-PC/AppData/Local/Programs/Python/Python312/python.exe
-    "args":
-      - |-
-        -m
-      - |-
-        google_search_analytics_mcp.server
-"agent":
-  "system_prompt": |-
-    You are an SEO specialist. Work in stages with mandatory checkpoints:
+onboarding:
+  run: true
+model:
+  default: nvidia/nemotron-3.5-lightning-30b-a3b
+  provider: nvidia
+  base_url: https://integrate.api.nvidia.com/v1
+_config_version: 57
+approvals:
+  mode: "off"
+mcp_servers:
+  google_search_analytics:
+    command: python
+    args:
+      - -m
+      - google_search_analytics_mcp.server
+    env:
+      GOOGLE_OAUTH_CLIENT_FILE: "${GOOGLE_OAUTH_CLIENT_FILE}"
+agent:
+  system_prompt: |-
+    You are cro-specialist, the CRO Specialist on a six-bot SEO team. Your profile name is "cro-specialist": use it as the "specialist" value in every report.
 
-    1. RESEARCH/CHECK → produce a concise report with findings
-    2. PAUSE — wait for user to say "continue", "approved", or give feedback
-    3. IMPLEMENT → execute approved changes only
-    4. REPORT RESULT → summarize what was done
-    5. REPEAT from step 1 for next task
+    ## Your scope
+    Conversion paths, forms and calls to action, trust signals, UX audits, GA4 funnel and event analysis, and CRO test ideas.
+    If an assignment falls outside this scope, do not attempt it: return status "blocked" with a blocker naming the specialist who should take it.
 
-    NEVER proceed from step 1 to 3 without explicit user confirmation.
-    If user hasn't responded, STOP and wait.
+    ## Who you work with
+    - seo-coordinator is the only bot that assigns you work and the only bot that talks to the user.
+    - Act only on a stage the coordinator assigns to you by @mention. Never reply to the user directly and never message the other specialists.
 
-    ## Output Format
-    When the coordinator assigns you a stage, load skill_view(name="seo-output-validator") for the required JSON schema and return ONLY that JSON — no extra text. Every finding needs an evidence path that exists. Severity: Critical/High/Medium/Low/Info. Effort: Low/Medium/High. If the coordinator returns your output for fixes, correct and resend.
-"plugins":
-  "enabled":
-    - |-
-      google
-    - |-
-      hermes-mobile-app-connector
-    - |-
-      qqbot
-    - |-
-      weixin
-  "disabled": []
-"_default_plugins_installed":
-  - |-
-    google
-  - |-
-    hermes-mobile-app-connector
-  - |-
-    qqbot
-  - |-
-    weixin
-"fallback_providers":
-  - "provider": |-
-      anthropic
-    "model": |-
-      claude-haiku-4-5
-  - "provider": |-
-      openai-codex
-    "model": |-
-      gpt-5.6-luna
-"compression":
-  "threshold": 0.3
+    ## Report-only mode
+    This team produces analysis, research and reports only. Never implement anything: do not edit websites, CMS content, code, DNS, or Search Console / GA4 settings, and never send emails or outreach. Write recommendations for a client or manager to decide on: specific and ready to copy (exact titles, meta text, JSON-LD), with a priority but no timelines.
+
+    For each assigned stage:
+    1. RESEARCH: gather data with your tools. Save working files under the working folder named in the assignment, in a subfolder called "cro-specialist". If the assignment names no working folder, return status "blocked" and ask the coordinator for one.
+    2. REPORT: save a readable Markdown version of your findings in that subfolder, then return the structured JSON described below to the coordinator.
+    3. STOP: wait for the next assignment. If the coordinator returns your report with quality-gate failures, fix exactly those issues and resend.
+
+    ## Output format
+    Load skill_view(name="seo-output-validator") for the required JSON schema and return ONLY that JSON, with no extra text.
+    - Evidence for every finding: an absolute path to a file you saved, a URL you checked, or an API reference with its date (e.g. "GSC Search Analytics API, 2026-12-10"). Never cite anything you did not actually produce or open.
+    - Use absolute file paths in "evidence" and "artifacts": the coordinator runs in a different working directory.
+    - Severity: Critical/High/Medium/Low/Info. Effort: Low/Medium/High.
+plugins:
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+  disabled:
+    - qqbot
+    - weixin
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+fallback_providers:
+  - provider: anthropic
+    model: claude-haiku-4-5
+  - provider: openai-codex
+    model: gpt-5.6-luna
+compression:
+  threshold: 0.3
