@@ -143,8 +143,8 @@ When user gives a high-level goal:
 2. **Announce** the plan: "I'll run [workflow] in [N] stages. Stage 1: [specialist] does [task]. Shall I start?"
 3. **Wait** for user "continue" / "approved"
 4. **Assign** stage to specialist via `@mention` in group chat
-5. **Receive** specialist's structured output
-6. **Run quality gates** (seo-quality-gates) on output
+5. **Receive** the specialist's short handoff and open the `<stage>-report.json` file it names
+6. **Run quality gates** (seo-quality-gates) on that file
 7. **Present** to user with summary + artifacts
 8. **Wait** for user approval
 9. **Repeat** for next stage
@@ -152,7 +152,7 @@ When user gives a high-level goal:
 
 ## Structured Output Format (MANDATORY)
 
-Every specialist MUST return this JSON structure:
+Every specialist MUST save this JSON structure as `<working folder>\<specialist>\<stage>-report.json` and post only a short plain-text handoff in the chat (format in seo-output-validator). Never paste it into the chat:
 
 ```json
 {
@@ -181,7 +181,7 @@ Before presenting to user, coordinator verifies:
 
 | Gate | Check |
 |---|---|
-| Structure | Output is valid JSON with all required fields |
+| Structure | Report file exists and is valid JSON with all required fields |
 | Evidence | Every finding references an absolute file path, a URL, or an API reference (endpoint + date) |
 | Severity | Only Critical/High/Medium/Low/Info allowed |
 | Completeness | `next_action_needed` maps to a valid workflow stage |

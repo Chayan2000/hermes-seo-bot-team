@@ -11,8 +11,12 @@ Auto-checked by the coordinator before presenting any specialist output to the u
 
 ## Gates
 
+Run every gate on the report JSON file named in the specialist's chat handoff (`<working folder>\<specialist>\<stage>-report.json`), not on the chat message.
+
 ### 1. Structure Gate
-- Output is valid JSON
+- The handoff names an absolute path to the report file, and the file exists
+- The handoff itself is short plain text: no pasted JSON, code blocks or file contents
+- The report file is valid JSON
 - Required fields: `stage`, `specialist`, `status`, `findings`, `artifacts`, `next_action_needed`, `blockers`, `summary`
 - `findings` array, `artifacts` array of paths, `blockers` array
 - `severity` ∈ {Critical, High, Medium, Low, Info}
@@ -42,6 +46,7 @@ Auto-checked by the coordinator before presenting any specialist output to the u
 
 ```python
 load skill_view(name="seo-quality-gates")
+output = read_json(path_from_handoff)
 if not structure_gate(output): return "Structure gate failed: " + errors
 if not evidence_gate(output): return "Evidence gate failed: " + missing_evidence
 # ... all pass → present to user
@@ -54,7 +59,7 @@ if not evidence_gate(output): return "Evidence gate failed: " + missing_evidence
 Issues:
 - [specific issue 1]
 - [specific issue 2]
-Fix and resend structured output.
+Fix the report file and post a new handoff.
 ```
 
 Specialist must fix and resend — no proceeding until all gates pass.

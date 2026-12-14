@@ -1,13 +1,32 @@
 ---
 name: seo-output-validator
-description: "Validates structured JSON output with evidence paths."
+description: "Schema, file location and chat handoff for specialist reports, with evidence paths."
 author: Chayan Sarkar
 license: MIT
 ---
 
 # SEO Output Validator
 
-Ensures every specialist returns the mandatory structured JSON format.
+Every specialist saves its findings as structured JSON in a file and posts only a short plain-text handoff in the chat. The coordinator reads the file, not the chat message.
+
+## Where the JSON goes
+
+Save it as `<working folder>\<your profile name>\<stage>-report.json`, next to the readable `<stage>-report.md`. Use the stage name you were assigned, so a later stage never overwrites an earlier one. See `references/working-folder-convention.md` for the full folder layout.
+
+## Chat handoff (the only thing you post)
+
+Plain text, no JSON, no code blocks, no pasted file contents:
+
+```
+<stage>: <complete | partial | blocked>
+<1-3 sentence summary in plain language>
+Top findings: up to 3 lines, each "<Severity> - <finding title>"
+Report: <absolute path to <stage>-report.json>
+Readable report: <absolute path to <stage>-report.md>
+Blockers: none, or a short list
+```
+
+Never @mention, ask or hand work to another specialist. If you need another specialist's input, name them in `blockers` and let the coordinator decide.
 
 ## Required Output Schema
 
@@ -40,7 +59,7 @@ Ensures every specialist returns the mandatory structured JSON format.
 | `specialist` | Must match the bot's profile name |
 | `status` | One of: complete, partial, blocked |
 | `findings[].severity` | Critical, High, Medium, Low, Info only |
-| `findings[].evidence` | Must be a real absolute file path, a URL, or an API reference with date — something you actually produced or opened |
+| `findings[].evidence` | Must be a real absolute file path, a URL, or an API reference with date — something you actually produced or opened. Another specialist's file in the coordinator-assigned working folder is valid if it exists and you opened it |
 | `findings[].effort` | Low, Medium, High only |
 | `artifacts[]` | Array of existing absolute file paths (inside the project folder the coordinator gave you) |
 | `next_action_needed` | Valid next stage in workflow template |
@@ -49,7 +68,7 @@ Ensures every specialist returns the mandatory structured JSON format.
 
 ## Specialist Instructions
 
-**COPY THIS TEMPLATE** and fill in your results:
+**COPY THIS TEMPLATE**, fill in your results and save it to your `<stage>-report.json` file (never into the chat):
 
 ```json
 {
@@ -81,7 +100,9 @@ When user specifies report-only mode:
 
 ## Common Violations (Auto-rejected)
 
-- ❌ Plain text instead of JSON
+- ❌ Report file missing, at a relative path, or not valid JSON
+- ❌ JSON, code blocks or file contents pasted into the chat instead of the short handoff
+- ❌ @mentioning or asking another specialist for work
 - ❌ Missing `evidence` field in findings
 - ❌ Evidence path or URL doesn't exist, is relative, or was never actually opened
 - ❌ Invented severity like "Urgent" or "Severe"
@@ -93,4 +114,4 @@ When user specifies report-only mode:
 
 ## Coordinator Integration
 
-Coordinator runs this validator via `seo-quality-gates` before presenting to user.
+Coordinator opens the report file named in the handoff and runs this validator via `seo-quality-gates` before presenting to user.

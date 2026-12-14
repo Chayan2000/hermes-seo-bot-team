@@ -4,7 +4,7 @@
 Defines the expected output formats for each specialist in report-only mode. Coordinators use this to validate and synthesize specialist outputs.
 
 ## Universal Structured Output (MANDATORY JSON)
-Every specialist MUST be able to produce this JSON format for quality gate validation:
+Every specialist MUST save this JSON as `<working folder>\<specialist>\<stage>-report.json` for quality gate validation, and post only a short plain-text handoff in the chat (format in seo-output-validator):
 
 ```json
 {
@@ -102,7 +102,7 @@ When user specifies report-only mode:
 
 ## Coordinator Synthesis Pattern
 After all specialists complete:
-1. Collect all `findings` arrays from each specialist JSON output
+1. Collect all `findings` arrays from each specialist's `<stage>-report.json` file
 2. Deduplicate by finding title/URL (specialists may overlap)
 3. Re-sort by severity (Critical → High → Medium → Low → Info)
 4. Create unified priority matrix (P1–P5) mapping to user's business goals
