@@ -8,21 +8,22 @@ changes a website itself.
 
 ## Roster
 
-| Profile | Role | Primary model | Fallback 1 | Fallback 2 |
-|---|---|---|---|---|
-| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | NVIDIA Nemotron 3 Ultra | Claude Sonnet 5.5 | GPT-5.6 Terra |
-| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | NVIDIA Nemotron 3 Ultra | Claude Haiku 5.5 | GPT-5.6 Luna |
-| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
-| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
-| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | NVIDIA Nemotron 3.5 Lightning | Claude Haiku 5.5 | GPT-5.6 Luna |
-| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | NVIDIA Nemotron 3 Ultra | Claude Haiku 5.5 | GPT-5.6 Luna |
+| Profile | Role | Primary model | Fallback 1 | Fallback 2 | Fallback 3 |
+|---|---|---|---|---|---|
+| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Terra |
+| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
 
-Model IDs as NVIDIA lists them: `nvidia/nemotron-3-ultra-550b-a55b` and
-`nvidia/nemotron-3.5-lightning-30b-a3b`.
+Model IDs: `claude-sonnet-5-5`, `claude-haiku-5-5`, and NVIDIA's
+`nvidia/nemotron-3-ultra-550b-a55b`.
 
-NVIDIA is primary for every bot (free tier). Fallback only triggers if NVIDIA
-errors or rate-limits, so Claude/OpenAI subscription usage stays minimal.
-Claude is listed before OpenAI in every chain.
+Claude Sonnet 5.5 is primary for every bot, so nearly all usage goes to
+Anthropic. Each fallback triggers only when the model before it errors or
+rate-limits. Because every bot shares the same primary, an Anthropic outage
+moves the whole team to Haiku, then to NVIDIA, at once.
 
 ## How the team works
 
@@ -33,10 +34,13 @@ Claude is listed before OpenAI in every chain.
 3. **Report-only**: no bot edits sites, CMS content, code, DNS or GSC/GA4
    settings, or sends outreach. Recommendations are specific and ready to copy
    (exact titles, meta text, JSON-LD), with a priority but no timelines.
-4. **Structured output**: every specialist returns JSON (stage, findings,
-   evidence, severity, recommendation, effort, summary) as defined in
-   `skills/seo/seo-output-validator/SKILL.md`. Evidence is an absolute file
-   path, a URL, or an API reference with its date.
+4. **Structured output**: every specialist saves its findings as JSON (stage,
+   findings, evidence, severity, recommendation, effort, summary) in
+   `<working folder>/<specialist>/<stage>-report.json`, as defined in
+   `skills/seo/seo-output-validator/SKILL.md`, and posts only a short
+   plain-text handoff with the file paths in the chat. Specialists never
+   message each other. Evidence is an absolute file path, a URL, or an API
+   reference with its date.
 5. **Quality gates**: the coordinator checks structure, evidence, completeness,
    no-hallucination and actionability before the user sees a report
    (`skills/seo/seo-quality-gates/SKILL.md`).
@@ -100,8 +104,10 @@ real keys on each device.
   Hermes bot alongside this roster.
 - Groups themselves (membership, name) are Desktop-UI-only; recreate them
   manually after running `setup.sh`.
-- The OpenAI/Codex fallback uses ChatGPT subscription OAuth, not an API key;
-  reconnect it per device in the Desktop app's Connected Providers screen.
+- Claude (the primary model) and the OpenAI/Codex fallback connect through
+  the Desktop app's Connected Providers screen, not API keys in `.env`;
+  reconnect both per device. Without Claude connected, every bot falls through
+  to NVIDIA.
 - Hermes can update a profile's skills during use. If you or the bots improve
   a skill on one device, copy it back into `skills/seo/` (and remove any client
   names, since this repo is public) before running setup.sh elsewhere, or the

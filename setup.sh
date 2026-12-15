@@ -137,13 +137,14 @@ fi
 echo
 echo "=== 6. Manual steps required on this device ==="
 cat <<EOF
-  a) Put NVIDIA_API_KEY in every profile's .env (the same key can be reused), and
+  a) Connect Anthropic (the primary model for every bot) + OpenAI/Codex ONCE
+     at the top level:
+       Hermes Desktop -> Settings -> Connected Providers -> Connect
+  b) Put NVIDIA_API_KEY (a fallback) in every profile's .env (the same key can
+     be reused), and
      GOOGLE_OAUTH_CLIENT_FILE in each specialist's .env (or rerun this script with
      GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json bash setup.sh).
      The .env files are in: $HERMES_HOME/profiles/<bot>/.env
-  b) Connect Anthropic + OpenAI/Codex ONCE at the top level:
-       Hermes Desktop -> Settings -> Connected Providers -> Connect
-     (the fallback chains in each config.yaml already point at these providers.)
   c) Restart the gateways so the bots pick up the new configs and skills:
        hermes gateway restart
   d) Verify each bot:
