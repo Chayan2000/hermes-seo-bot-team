@@ -1,9 +1,8 @@
 onboarding:
   run: true
 model:
-  default: nvidia/nemotron-3-ultra-550b-a55b
-  provider: nvidia
-  base_url: https://integrate.api.nvidia.com/v1
+  default: claude-sonnet-5-5
+  provider: anthropic
 _config_version: 57
 approvals:
   mode: "off"
@@ -64,6 +63,9 @@ _default_plugins_installed:
 fallback_providers:
   - provider: anthropic
     model: claude-haiku-5-5
+  - provider: nvidia
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    base_url: https://integrate.api.nvidia.com/v1
   - provider: openai-codex
     model: gpt-5.6-luna
 compression:
