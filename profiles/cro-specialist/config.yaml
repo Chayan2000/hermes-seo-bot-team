@@ -1,7 +1,7 @@
 onboarding:
   run: true
 model:
-  default: nvidia/nemotron-3.5-lightning-30b-a3b
+  default: nvidia/nemotron-3-ultra-550b-a55b
   provider: nvidia
   base_url: https://integrate.api.nvidia.com/v1
 _config_version: 57
