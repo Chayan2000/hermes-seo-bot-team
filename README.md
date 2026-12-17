@@ -51,6 +51,34 @@ moves the whole team to Haiku, then to NVIDIA, at once.
    Launch, Content Refresh, Local SEO Campaign
    (`skills/seo/seo-workflow-orchestrator/SKILL.md`).
 
+## Pilot: one agent with stage folders (`seo-pilot`)
+
+An experiment, not part of the group. `seo-pilot` does all six bots' jobs
+itself, in a 1:1 chat, instead of a coordinator handing work to specialists. The idea comes from Anthropic's guidance that one agent with
+skills often beats an orchestrator with subagents, and from the "folders as
+workflow" pattern (a numbered folder per stage, each with a `CONTEXT.md` naming
+its inputs, process and outputs).
+
+- **Scope**: everything the team covers. One stage skill per specialist role:
+  `seo-research-stage`, `seo-writing-stage`, `seo-technical-stage`,
+  `seo-cro-stage` and `seo-pr-stage`. The workflow skill covers the
+  coordinator's planning, gates and synthesis, and has the same workflow
+  templates (full audit, kickoff, new page, refresh, local SEO, and more), run
+  as stages in order.
+- **How it works**: `skills/seo/seo-pilot-workflow/SKILL.md`. Each project gets
+  `<folder>/CONTEXT.md` plus `01_<stage>/`, `02_<stage>/`, ... each with its own
+  `CONTEXT.md` and an `output/` folder holding `report.json` (same schema as the
+  team), `report.md` and the data. The bot re-reads these files at every stage,
+  and the user can edit them between stages.
+- **Gates by script**: before showing a stage, the bot runs
+  `skills/seo/seo-quality-gates/scripts/check_report.py` on its report and any
+  title/meta sheet, and fixes the files until the script passes.
+- **Same rules**: report-only, evidence for every finding, priority but no
+  timelines, user approval between stages.
+- **Testing it**: `evals/` has 4 tasks, a rule test and a scorecard for
+  running the same requests through the team and the pilot. Decide from the
+  results whether to fold more specialists in.
+
 ## Setting this up on a new device
 
 From Git Bash (Windows) or a terminal (macOS/Linux):
@@ -71,9 +99,11 @@ The script:
   installed, so GitHub credentials are needed on the device);
 - installs each profile's `config.yaml` (backing up any existing one) and pins
   the MCP server's `python` to this device's interpreter (override with
-  `PYTHON`);
+  `PYTHON`). For `seo-pilot` it also fills in the gate script's absolute path;
 - copies the custom skills into **every** profile, because each profile reads
-  only its own `skills/` folder;
+  only its own `skills/` folder. If the researcher and writer profiles already
+  hold skills they learned on this device, the pilot gets a copy of the general
+  ones;
 - creates each profile's `.env` from `.env.example` and fills in
   `GOOGLE_OAUTH_CLIENT_FILE` if you passed it;
 - prints the manual steps that remain: API keys, connecting Claude/OpenAI once,
@@ -91,17 +121,24 @@ real keys on each device.
   `${GOOGLE_OAUTH_CLIENT_FILE}`, which Hermes fills in from the profile's `.env`.
   (Hermes passes an MCP server only the env vars listed in its `env:` block, not
   the whole `.env`.)
-- `skills/seo/`: the 3 custom skills behind the team's protocol. The
-  coordinator gets all three; the specialists get `seo-output-validator` and
-  `seo-quality-gates`. The other ~40 SEO reference skills come from the
-  `hermes-seo` plugin, which setup.sh installs.
+- `skills/seo/`: the custom skills. The team uses 3: the coordinator gets
+  `seo-workflow-orchestrator`, `seo-quality-gates` and `seo-output-validator`;
+  the specialists get the last two. The pilot gets those 3 plus
+  `seo-pilot-workflow` and the five `seo-*-stage` skills. The other
+  ~40 SEO reference skills come from the `hermes-seo` plugin, which setup.sh
+  installs.
+- `skills/seo/seo-quality-gates/scripts/check_report.py`: the gate checker
+  (`report` for report JSON, `meta` for title/meta sheets). Standard library
+  only, plus `openpyxl` for `.xlsx`. Tests are in `tests/`:
+  `python -m unittest discover -s tests`.
+- `evals/`: team-vs-pilot test tasks and scorecard.
 - `.env.example`: template for the per-profile secrets.
 - `setup.sh`: restore script for a new device.
 
 ## Known limits
 
 - Hermes Desktop caps a group chat at 6 members. Don't add the main/default
-  Hermes bot alongside this roster.
+  Hermes bot or `seo-pilot` alongside this roster.
 - Groups themselves (membership, name) are Desktop-UI-only; recreate them
   manually after running `setup.sh`.
 - Claude (the primary model) and the OpenAI/Codex fallback connect through
@@ -112,6 +149,6 @@ real keys on each device.
   a skill on one device, copy it back into `skills/seo/` (and remove any client
   names, since this repo is public) before running setup.sh elsewhere, or the
   older repo copy will replace it.
-- The specialists run with `approvals.mode: "off"`, so report-only is enforced
+- The specialists and `seo-pilot` run with `approvals.mode: "off"`, so report-only is enforced
   by their prompts, not by Hermes. `smart` mode would add a check, but it relies
   on Hermes' auxiliary model, which must have working credentials.
