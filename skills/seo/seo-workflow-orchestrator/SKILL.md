@@ -60,7 +60,7 @@ Stage 1 (Parallel): All specialists run simultaneously
   - seo-writer → content-audit + E-E-A-T review
   - cro-specialist → conversion-impact + UX audit
   - digital-pr → backlink-profile + citation-audit + PR angles
-Stage 2: coordinator → synthesis + client summary + priority matrix
+Stage 2: coordinator → synthesis + **client summary (1-2 pages)** + priority matrix
 Stage 3 (Optional): Deep-dive stages based on user approval
 ```
 
@@ -83,6 +83,15 @@ Stage 3: tech-auditor → seo-schema (validate/update structured data)
 Stage 4: coordinator → final review
 ```
 
+### 4b. Single-keyword page check and brief ("do we already have a page, who ranks, write a brief")
+```
+Stage 1: seo-researcher → existing-page check, SERP (saved files, engine labelled), competitor page comparison
+Stage 2: seo-writer → content brief for the existing URL (title/meta/H1/outline/full copy/FAQ text, client-confirm list)
+Stage 3: tech-auditor → indexation, schema, headings, page weight, internal links for the target and sibling pages
+Stage 4 (optional, on user request): cro-specialist → quote form/CTA
+```
+Even when the user's request names the brief up front, present Stage 1 and wait for "continue" before assigning Stage 2, and again before Stage 3. Present each stage to the user only after all gates pass; when the user asks to "show the result" of a failing report, show the failure and what was verified, not the unverified content. Expect 2-3 send-back rounds per stage: first pass usually overclaims (rank sources, "competitors all do X", "missing schema"), and amendments often fix the named claim while a sibling claim or downstream brief stays stale.
+
 ### 5. Local SEO Campaign
 ```
 Stage 1: seo-researcher → seo-local + seo-maps (local visibility)
@@ -94,6 +103,9 @@ Stage 5: coordinator → final report
 
 **Pitfalls encountered:**
 - **Chrome remote debugging failure** blocks tech-auditor live CWV/schema measurement. Fallback: Screaming Frog (500 URL free tier) + sitemap analysis + manual PageSpeed/GTmetrix checks. Document as "unverified" findings.
+- **Learning day vs project day**: When the user says "learning day" / "research and learn" / "no project tasks", the team does INDEPENDENT RESEARCH ONLY (learning logs in each specialist's learning folder) and does NOT coordinate project work, ask for credentials or chase access grants. This is a standing preference: learning days are for skill-building, not project execution.
+- **Re-verify before presenting; hold on known errors**: Recompute headline numbers from raw data and compare the Excel with the JSON (gate 6 in seo-quality-gates). If a specialist reports errors in an already-passed stage, withdraw the pass, route fixes, re-gate, and hold the next stage even if the user has said "continue".
+- **Final compile merges findings across stages**: dedupe the same issue raised by several specialists, take the highest severity, and re-verify every figure quoted from earlier stages against the raw data (recipe in `references/keyword-research-and-mapping.md`).
 - **Evidence paths as URLs**: tech-auditor often uses live URLs (sitemap, page URLs) as evidence. Quality gates must accept both file paths and URLs.
 - **User reference documents**: If user provides ranking reports or strategy PDFs, ingest them and reflect in deliverables (baseline rankings, existing strategy alignment).
 - **Report-only directive**: User may explicitly forbid implementation. All specialists must produce analysis/research/reports with priority-only severity (no timelines). Coordinator must consolidate all outputs into a single user-specified folder.
@@ -101,10 +113,14 @@ Stage 5: coordinator → final report
 - **Priority-only output**: User may request severity without timelines. Ensure all findings use Critical/High/Medium/Low/Info only — strip any timeline language from `next_action_needed` and recommendations.
 - **Audit scope must cover ALL pages**: When creating page-level audit reports (meta titles, schema, headings, content gaps), always fetch the full sitemap first and audit every URL — never limit to a "priority subset" unless the user explicitly asks for that. Covering 6 of 32 pages is an incomplete report.
 - **Page-level reports require current state + exact fix**: Each finding must show (a) the actual current value extracted live from the page, (b) the specific gap, and (c) the exact suggested fix (code, text, or JSON-LD) — not a general recommendation. Use curl + regex to extract live data from all pages before writing reports. Never write "add Service schema" when you mean the full JSON-LD block.
+- **Specialist JSON schema compliance**: Specialists must output the exact schema defined in seo-output-validator (stage, specialist, status, findings[], artifacts[], next_action_needed, blockers[], summary). A common failure is emitting a data array (e.g., "pages" with per-URL objects) instead of the findings array. The coordinator must reject this at the Structure gate and send it back — do not attempt to transform it yourself.
 - **Proactive validation, not reactive fixes**: Run an automated validation pass in the same code cell that builds the report, before saving. Check all character limits, keyword presence on priority pages, and URL path correctness. Fix failures before saving. Do not deliver a file and wait for the user to find errors — that makes the user QA your work instead of using it.
 - **Table-heavy reports belong in Excel**: When the core output is a grid (one row per page, per keyword, per finding), produce Excel first. Word is for narrative reports. Converting a Word table to Excel after the fact signals the wrong default was used.
-- **Keywords go at the START of meta titles and descriptions**: Primary target keyword in the first 1-3 words of the title; brand at the end. Meta description leads with the keyword, not "We are" or "<Brand> is".
+- **Keywords go at the START of meta titles and descriptions**: Primary target keyword in the first 1-3 words of the title (before the first pipe); brand at the end after a pipe. Meta description leads with the keyword, not "We are" or "<Brand> is".
 - **Meta title ≤60 chars, meta description ≤160 chars — hard limits**: Any suggested text over these limits is wrong regardless of how well-written it is. Enforce in the validation pass, not as a note.
+- **Title 50-60 characters, meta description 150-160 characters**: both a minimum and a maximum. Short text wastes SERP space.
+- **No em or en dashes (— –) or "--"**: Use pipes (|) only as separators in titles and meta descriptions.
+- **Critical/High pages must contain primary keyword**: The primary keyword must appear in the title (first segment before pipe) OR in the meta description. Validate this before saving.
 - **Homepage URL is `/`, not `/homepage/`**: When deriving slugs from site URLs, the homepage slug is empty string; display it as `/`. Never write `/homepage/` as a URL path in any report.
 - **Folder hygiene is strict**: After producing deliverables, the reports folder must contain only the user-approved formats. Remove .json, .txt, .py, test_*.docx, and any other non-standard files immediately when user directs "recommended format only".
 - **Live page extraction via curl**: When automated browser tools are unavailable, use `curl -s --max-time 10 -L -A 'Mozilla/5.0...'` + Python regex to extract title tags, meta descriptions, H1/H2/H3, and JSON-LD schema blocks from live pages. This works against Cloudflare-protected sites when the browser tool has module errors. Batch all 32 URLs in a loop with 0.3s sleep between requests.
@@ -120,10 +136,20 @@ for row in range(2, ws.max_row + 1):
     title = str(ws.cell(row=row, column=COL_REWRITTEN_TITLE).value or '')
     meta = str(ws.cell(row=row, column=COL_REWRITTEN_META).value or '')
     url = str(ws.cell(row=row, column=COL_URL).value or '')
+    priority = str(ws.cell(row=row, column=COL_PRIORITY).value or '')
+    primary_kw = str(ws.cell(row=row, column=COL_PRIMARY_KW).value or '').lower()
     if len(title) > 60: errors.append(f"Row {row} {url}: title {len(title)} chars OVER 60")
     if len(meta) > 160: errors.append(f"Row {row} {url}: meta {len(meta)} chars OVER 160")
-    if len(title) < 20: errors.append(f"Row {row} {url}: title {len(title)} chars too short")
-    if len(meta) < 100: errors.append(f"Row {row} {url}: meta {len(meta)} chars too short")
+    if len(title) < 50: errors.append(f"Row {row} {url}: title {len(title)} chars UNDER 50")
+    if len(meta) < 150: errors.append(f"Row {row} {url}: meta {len(meta)} chars UNDER 150")
+    if any(d in title for d in ('—', '–', '--')): errors.append(f"Row {row} {url}: title contains a dash; use pipes | only")
+    if any(d in meta for d in ('—', '–', '--')): errors.append(f"Row {row} {url}: meta contains a dash; use pipes | only")
+    # Keyword must be in first 1-3 words of title (before first pipe)
+    title_first_segment = title.split('|')[0].strip().lower()
+    title_words = title_first_segment.split()[:3]
+    if primary_kw and primary_kw not in ' '.join(title_words) and primary_kw not in meta.lower():
+        if priority in ('Critical', 'High'):
+            errors.append(f"Row {row} {url} ({priority}): primary keyword '{primary_kw}' not in title start or meta")
 if errors:
     # FIX before saving — do not save with known errors
     raise ValueError('\n'.join(errors))
@@ -201,5 +227,7 @@ load skill_view(name="seo-workflow-orchestrator")
 
 ## Reference Files
 - `references/deliverable-creation.md` — Excel/Word structure, folder hygiene, page-level audit format (meta/schema/headings/content gaps), live curl extraction recipe, report-only mode rules
+- `references/keyword-research-and-mapping.md` — custom 2-stage keyword research + keyword-to-URL mapping workflow, GSC query x page requirement, intent-capped priorities, new-page counting
 - `references/ranking-report-ingestion.md` — ingesting user-provided ranking xlsx/csv files
 - `references/technical-audit-fallbacks.md` — fallback methods when browser/CDP tools are unavailable
+- `references/external-audit-integration.md` — integrating user-provided external audits (Semrush, Ahrefs, Screaming Frog) into existing DOCX/Excel reports

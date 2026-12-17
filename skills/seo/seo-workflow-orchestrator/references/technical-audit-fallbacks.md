@@ -48,6 +48,49 @@ When live measurement blocked:
 3. Provide hypothesis-based recommendation with severity
 4. Add to `technical_carry_overs` in next stage for post-fix verification
 
+## GA4 Property Check via MCP (Google Search Analytics)
+When GA4 access is needed for traffic baselines, conversion events, or GSC alignment:
+
+**MCP Tool**: `mcp__google_search_analytics__analytics_report`
+
+**Property Check**:
+```json
+{
+  "calls": [{
+    "name": "mcp__google_search_analytics__analytics_report",
+    "arguments": {
+      "property": "properties/XXXXXXXXXX",
+      "dimensions": ["sessionDefaultChannelGrouping"],
+      "metrics": ["sessions", "totalUsers", "screenPageViews"],
+      "date_ranges": [{"start_date": "2024-11-01", "end_date": "2025-11-30"}]
+    }
+  }]
+}
+```
+
+**Conversion Events Audit**:
+```json
+{
+  "calls": [{
+    "name": "mcp__google_search_analytics__analytics_report",
+    "arguments": {
+      "property": "properties/XXXXXXXXXX",
+      "dimensions": ["eventName"],
+      "metrics": ["eventCount"],
+      "date_ranges": [{"start_date": "2024-11-01", "end_date": "2025-11-30"}]
+    }
+  }]
+}
+```
+
+**Key Checks**:
+- GA4 ↔ GSC link status (Admin → Property → Search Console Links)
+- Enhanced ecommerce events (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`)
+- Lead events (`generate_lead`, `contact_form_submit`, `phone_click`)
+- Event naming consistency (no typos like `using_serach`)
+
+**Output**: Channel breakdown, event inventory, link status — all in plain text for report inclusion.
+
 ## Example Carry-Over Entry
 ```json
 {

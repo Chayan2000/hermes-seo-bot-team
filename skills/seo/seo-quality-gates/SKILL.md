@@ -89,8 +89,8 @@ Before saving ANY Excel or Word report, run a code-level validation pass in the 
 
 | Check | Rule | Action on Fail |
 |---|---|---|
-| Meta title length | Suggested title must be 20–60 chars | Rewrite to fit before saving |
-| Meta description length | Suggested meta must be 100–160 chars | Trim or expand before saving |
+| Meta title length | Suggested title must be 50–60 chars | Rewrite to fit before saving |
+| Meta description length | Suggested meta must be 150–160 chars | Trim or expand before saving |
 | Keyword in priority pages | Primary keyword present in title or meta for Critical/High pages | Add keyword before saving |
 | URL paths | No `/homepage/` — homepage is `/` | Fix slug derivation |
 | No placeholder text | No `[Page Service Name]`, `[CHECK]`, `TBD`, or `N/A` in suggested columns | Fill or remove before saving |
