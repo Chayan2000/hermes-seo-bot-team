@@ -63,10 +63,12 @@ Drop a stage the user does not need (e.g. no GSC access → skip `gsc-baseline` 
 
 ## Starting a project
 
-1. Get the working folder from the user. If none is given, ask once. Do not pick one yourself.
+0. Before planning, probe data access so the plan reflects real blockers: `search_console_sites` (look for the site), GA4 `analytics_properties` (GA4 can be reachable when GSC is not), and read any attached ranking sheet. Put the findings in the plan's blocker line.
+1. Get the working folder from the user. If none is given, ask once and put a concrete suggested absolute path in the question (e.g. `D:\Clients\<Client>\<job>`), because users often reply with a bare "ok"; treat that as accepting the suggested path and record it under Decisions. Do not pick a folder without asking.
 2. Create `<project folder>\CONTEXT.md` from `templates/project-CONTEXT.md`: site, goal, audience/market, constraints, the chosen workflow and its stage list.
-3. Create every stage folder and its `CONTEXT.md` from `templates/stage-CONTEXT.md`, filling in Inputs, Process, Outputs and the gate command.
+3. Create every stage folder and its `CONTEXT.md` from `templates/stage-CONTEXT.md`, filling in Inputs, Process, Outputs and the gate command. Generate all of them in one `execute_code` script (a list of stage tuples looped through the template) instead of hand-writing each file; also create `deliverables\` and each `output\` folder.
 4. Show the user the stage plan in a few lines and ask them to approve or change it. Do not start stage 1 until they reply.
+5. If the user changes the plan later (e.g. a blocker clears and a stage must be inserted), rename the stage folders to the new numbering, then regenerate every stage CONTEXT from the stage list (do not string-replace folder names: it turns `--next-stages ranking-report` into `--next-stages 03_ranking-report`, and the gate wants bare stage names with no number prefix) and rewrite the project table in one script, log the change under Decisions, then run only the first changed stage. "Carry on" approves the plan, not skipping the stop-after-each-stage rule.
 
 ## Running a stage (repeat for each)
 

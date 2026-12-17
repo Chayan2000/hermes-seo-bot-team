@@ -27,8 +27,8 @@ The method the team's seo-researcher used, written for one agent working in stag
 
 ## gsc-baseline
 
-1. Confirm which GSC property and GA4 property belong to the site: call `search_console_sites` first. Only if the site is not listed, return `blocked` with the exact access needed.
-2. Pull, for the last 3 months, and the same period a year earlier when the user asks for trend:
+1. Confirm which GSC property and GA4 property belong to the site: call `search_console_sites` first. If the site is not listed, still try one `search_console_query` per property form (`https://www.<d>/`, `https://<d>/`, `sc-domain:<d>`); a generic "request failed" on all three means the connected Google account has no access. The connector lists only the accounts it holds (check `list_google_accounts`), so a user-named email may not be the connected one; when the user says a second account was connected, re-run `search_console_sites` with that `account_id` before calling it a blocker (see `references/gsc-baseline-analysis.md`). Check GA4 separately with `analytics_properties` (match by account/display name): GA4 access does not imply GSC access. The automation browser is not signed in to Google and the vault may be empty, so do not attempt a Google login; return `partial`/`blocked` for the GSC part, use GA4 organic landing pages + the ranking sheet as the baseline, and tell the user the exact fix (grant/verify the property for the connected account, or export Performance > Queries and Pages as CSV for the last 16 months).
+2. Pull with `scripts/pull_gsc_ga4.py` (terminal tool, system Python; saves full CSVs, pages past the 1,000-row MCP cap, keeps data out of the chat) rather than many `search_console_query` calls; recipe and analysis checklist in `references/gsc-baseline-analysis.md`. Always include last 30 days vs prior 30 days, not just the 3-month window. Pull, for the last 3 months, and the same period a year earlier when the user asks for trend:
    - site totals: one query with no dimensions. These are the headline numbers; never sum page or query rows (anonymised queries are missing from rows).
    - queries: clicks, impressions, CTR, position (top 1,000 by impressions). This is the site's position for a query.
    - pages: clicks, impressions, CTR, position
@@ -60,9 +60,9 @@ Same as keyword-research steps 4-6, plus per competitor: the page that ranks, it
 ## ranking-report ingestion
 
 1. Read the user's file; note tool, export date, location, device.
-2. Normalise dates to ISO `YYYY-MM-DD`; flag any column dated in the future as a data error, not history.
-3. Cross-check a sample against GSC positions; flag contradictions instead of choosing one silently.
-4. Output a clean CSV plus findings on movers, losses and gaps.
+2. Normalise dates to ISO `YYYY-MM-DD` (sheets often mix text formats such as `27-02-2026` and `30/10/2026` in one header row, and may have a datetime in the first column). Run `date` in the terminal to get today's date; flag only columns dated after today as a data error, not history.
+3. Cross-check EVERY tracked phrase against GSC impressions, not a sample; flag contradictions instead of choosing one silently. Method, pitfalls (NA handling, dropped all-NA rows, duplicate tabs) and the coverage calculation are in `references/ranking-sheet-crosscheck.md`.
+4. Output a clean CSV plus findings on movers, losses, gaps, and tracked-vs-untracked demand.
 
 ## Pitfalls (learned on the team)
 
@@ -71,6 +71,8 @@ Same as keyword-research steps 4-6, plus per competitor: the page that ranks, it
 - AI Overview presence and AI Overview citation are separate columns.
 - Verify an odd title or H1 in raw HTML (`view-source:` or a fetch) before reporting it; browser tab markers are not page content.
 - Google "unusual traffic" or repeated CAPTCHA: stop live checks, say so, fall back to GSC. Do not retry in a loop.
+- The MCP `search_console_query` tool sorts by clicks and cuts at 1,000 rows, so it hides high-impression zero-click queries. Never judge opportunity from a truncated pull.
+- A healthy 3-month total can hide a recent collapse: compare the last 30 days with the prior 30 and with the same days a year earlier before calling the trend good or bad, and separate seasonality from position loss.
 - Never present placeholder metrics ("42% lift", "Fashion Retailer") as client evidence.
 
 ## Hand-off to the next stage
