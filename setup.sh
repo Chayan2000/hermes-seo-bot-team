@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Restore the 6-bot SEO team onto a Hermes install (Windows Git Bash, macOS or Linux).
+# Restore the 6-bot SEO team, plus the solo seo-pilot profile, onto a Hermes install
+# (Windows Git Bash, macOS or Linux).
 # Run from the repo root:  bash setup.sh
 #
 # Optional environment variables:
@@ -7,7 +8,7 @@
 #   PYTHON                    Python that runs the Google Search Console / GA4 MCP server
 #                             (default: python3, then python)
 #   GOOGLE_OAUTH_CLIENT_FILE  Path to your Google OAuth client_secret.json; written into
-#                             each specialist's .env if that .env has no value yet
+#                             each specialist's and seo-pilot's .env if that .env has no value yet
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -16,6 +17,10 @@ SPECIALISTS=(seo-researcher seo-writer cro-specialist digital-pr tech-auditor)
 BOTS=("${SPECIALISTS[@]}" seo-coordinator)
 SPECIALIST_SKILLS=(seo-output-validator seo-quality-gates)
 COORDINATOR_SKILLS=(seo-output-validator seo-quality-gates seo-workflow-orchestrator)
+# Solo pilot (1:1 chat, not in the group): one agent doing all six roles in stage folders.
+PILOT=seo-pilot
+PILOT_SKILLS=(seo-output-validator seo-quality-gates seo-workflow-orchestrator seo-pilot-workflow
+              seo-research-stage seo-writing-stage seo-technical-stage seo-cro-stage seo-pr-stage)
 GSC_MCP_REPO="https://github.com/Chayan2000/google-search-analytics-mcp.git"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 
@@ -37,6 +42,7 @@ if [ -z "${HERMES_HOME:-}" ]; then
   fi
 fi
 HERMES_HOME="$(to_posix "$HERMES_HOME")"
+HERMES_HOME_MIXED="$(to_mixed "$HERMES_HOME")"
 echo "Target Hermes home: $HERMES_HOME"
 [ -d "$HERMES_HOME" ] || { echo "ERROR: $HERMES_HOME does not exist. Start Hermes once, or set HERMES_HOME." >&2; exit 1; }
 
@@ -88,6 +94,15 @@ for p in "${BOTS[@]}"; do
   sed "s|^    command: python\$|    command: $PYTHON_ABS|" "profiles/$p/config.yaml" > "$dest/config.yaml"
   echo "  $p: config.yaml installed (previous copy kept as config.yaml.bak-$STAMP if one existed)"
 done
+# The pilot's prompt names the gate script by absolute path: fill in Python and the Hermes home.
+dest="$HERMES_HOME/profiles/$PILOT"
+mkdir -p "$dest"
+[ -f "$dest/config.yaml" ] && cp "$dest/config.yaml" "$dest/config.yaml.bak-$STAMP"
+sed -e "s|^    command: python\$|    command: $PYTHON_ABS|" \
+    -e "s|__PYTHON__|$PYTHON_ABS|g" \
+    -e "s|__HERMES_HOME__|$HERMES_HOME_MIXED|g" \
+    "profiles/$PILOT/config.yaml" > "$dest/config.yaml"
+echo "  $PILOT: config.yaml installed"
 
 echo
 echo "=== 4. Custom skills ==="
@@ -109,10 +124,25 @@ done
 # The default (non-profile) Hermes bot reads $HERMES_HOME/skills.
 install_skills "$HERMES_HOME/skills/seo" "${COORDINATOR_SKILLS[@]}"
 echo "  default Hermes bot: ${COORDINATOR_SKILLS[*]}"
+install_skills "$HERMES_HOME/profiles/$PILOT/skills/seo" "${PILOT_SKILLS[@]}"
+echo "  $PILOT: ${PILOT_SKILLS[*]}"
+# Skills the specialists learned while working live only on this device, not in the repo.
+# Give the pilot a copy so the comparison is fair; an existing copy is left alone.
+copy_learned() {  # $1 = source profile, $2 = path under its skills/
+  local src="$HERMES_HOME/profiles/$1/skills/$2" dst="$HERMES_HOME/profiles/$PILOT/skills/$2"
+  if [ -d "$src" ] && [ ! -e "$dst" ]; then
+    mkdir -p "$(dirname "$dst")" && cp -r "$src" "$dst" && echo "  $PILOT: learned skill $2 (from $1)"
+  fi
+}
+copy_learned seo-researcher research/seo-evidence-research
+copy_learned seo-researcher research/seo-local-rank-audit
+copy_learned seo-writer research/seo-geo-rank-tracking
+copy_learned seo-writer seo-summary-report
+copy_learned tech-auditor research/technical-seo-audit
 
 echo
 echo "=== 5. Credentials (.env per profile; never committed) ==="
-for p in "${BOTS[@]}"; do
+for p in "${BOTS[@]}" "$PILOT"; do
   env_file="$HERMES_HOME/profiles/$p/.env"
   if [ ! -f "$env_file" ]; then
     cp .env.example "$env_file"
@@ -121,7 +151,7 @@ for p in "${BOTS[@]}"; do
 done
 if [ -n "${GOOGLE_OAUTH_CLIENT_FILE:-}" ]; then
   oauth="$(to_mixed "$GOOGLE_OAUTH_CLIENT_FILE")"
-  for p in "${SPECIALISTS[@]}"; do
+  for p in "${SPECIALISTS[@]}" "$PILOT"; do
     env_file="$HERMES_HOME/profiles/$p/.env"
     if grep -qE '^GOOGLE_OAUTH_CLIENT_FILE=.+' "$env_file"; then
       continue
@@ -142,7 +172,7 @@ cat <<EOF
        Hermes Desktop -> Settings -> Connected Providers -> Connect
   b) Put NVIDIA_API_KEY (a fallback) in every profile's .env (the same key can
      be reused), and
-     GOOGLE_OAUTH_CLIENT_FILE in each specialist's .env (or rerun this script with
+     GOOGLE_OAUTH_CLIENT_FILE in each specialist's and seo-pilot's .env (or rerun this script with
      GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json bash setup.sh).
      The .env files are in: $HERMES_HOME/profiles/<bot>/.env
   c) Restart the gateways so the bots pick up the new configs and skills:
@@ -152,10 +182,14 @@ cat <<EOF
          hermes -p "\$p" fallback check --live
          hermes -p "\$p" skills list | grep -E 'seo-(output-validator|quality-gates|workflow-orchestrator)'
        done
-       for p in ${SPECIALISTS[*]}; do hermes -p "\$p" mcp test google_search_analytics; done
+       for p in ${SPECIALISTS[*]} $PILOT; do hermes -p "\$p" mcp test google_search_analytics; done
+       hermes -p $PILOT skills list | grep -E 'seo-(pilot-workflow|[a-z]+-stage|quality-gates)'
+       "$PYTHON_ABS" "$HERMES_HOME_MIXED/profiles/$PILOT/skills/seo/seo-quality-gates/scripts/check_report.py" --help
   e) Groups are Desktop-UI-only (no CLI import). Recreate manually:
        Desktop App -> Group chats -> + -> select the 6 bots -> name it -> Create
      (Desktop caps a group at 6 members; do NOT add the main/default Hermes bot.)
+  f) seo-pilot is NOT a group member: chat with it 1:1 (Desktop, or
+     hermes -p $PILOT chat). See evals/README.md for the team-vs-pilot test.
 EOF
 
 echo
