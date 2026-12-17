@@ -42,6 +42,19 @@ Run every gate on the report JSON file named in the specialist's chat handoff (`
 - `effort` ∈ {Low, Medium, High}
 - `summary` is 1-3 sentences, no fluff
 
+## Scripted Check (`scripts/check_report.py`)
+
+Gates 1, 2, 3 and 5, the report-only timeline/implementation checks and the deliverable title/meta table are automated. The script uses only the standard library; `.xlsx` needs `openpyxl`.
+
+```
+python <this skill's folder>/scripts/check_report.py report "<report.json>" --stage <stage> --specialist <profile> --next-stages <a>,<b>,none
+python <this skill's folder>/scripts/check_report.py meta "<sheet.xlsx or .csv>"
+```
+
+- Exit 0 = PASS, 1 = FAIL (one line per problem), 2 = could not run (missing file, unknown columns).
+- `meta` defaults: title 50-60, meta 150-160 characters, no dashes; change with `--title-min/--title-max/--meta-min/--meta-max`. Columns are auto-detected ("Suggested Title", "Suggested Meta", "URL", "Primary Keyword"); name them with `--title-col` etc. if detection fails.
+- The script cannot judge Gate 4 (are the numbers real?) or whether the evidence actually supports the finding: still review those by reading.
+
 ## Coordinator Usage
 
 ```python
