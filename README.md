@@ -65,6 +65,8 @@ its inputs, process and outputs).
   coordinator's planning, gates and synthesis, and has the same workflow
   templates (full audit, kickoff, new page, refresh, local SEO, and more), run
   as stages in order.
+- **Model**: Claude Opus 5.5 (`claude-opus-5-5`), then Claude Sonnet 5.5, Claude
+  Haiku 5.5, NVIDIA Nemotron 3 Ultra and GPT-5.6 Terra as fallbacks.
 - **How it works**: `skills/seo/seo-pilot-workflow/SKILL.md`. Each project gets
   `<folder>/CONTEXT.md` plus `01_<stage>/`, `02_<stage>/`, ... each with its own
   `CONTEXT.md` and an `output/` folder holding `report.json` (same schema as the
