@@ -89,7 +89,10 @@ def extract_system_prompt(config_text):
     return "\n".join(body) + "\n"
 
 
-def build_pilot_skill(config_text, python, skills_dir):
+def build_pilot_skill(config_text, python, skills_dir, header=None, request="$ARGUMENTS"):
+    """Build the /seo-pilot SKILL.md. setup_antigravity.py passes its own header and request."""
+    if header is None:
+        header = FRONTMATTER + "\n" + ADAPTER.format(mcp=MCP_NAME)
     prompt = extract_system_prompt(config_text)
     gate_script = (Path(skills_dir) / "seo-quality-gates" / "scripts" / "check_report.py").as_posix()
     prompt = prompt.replace(
@@ -100,12 +103,10 @@ def build_pilot_skill(config_text, python, skills_dir):
     if left:
         raise ValueError("unfilled placeholders in seo-pilot's prompt: " + ", ".join(left))
     return (
-        FRONTMATTER
-        + "\n"
-        + ADAPTER.format(mcp=MCP_NAME)
+        header
         + "## seo-pilot's instructions\n\n"
         + prompt
-        + "\n## The user's request\n\n$ARGUMENTS\n"
+        + "\n## The user's request\n\n" + request + "\n"
     )
 
 
@@ -114,15 +115,22 @@ def backup(path, backup_root):
     shutil.move(str(path), str(backup_root / path.name))
 
 
+def repo_skills():
+    return sorted(p.name for p in SKILLS_SRC.iterdir() if (p / "SKILL.md").is_file())
+
+
+def copy_skill(name, dest):
+    shutil.copytree(SKILLS_SRC / name, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+
 def install_skills(skills_dir, python, backup_root):
     skills_dir.mkdir(parents=True, exist_ok=True)
-    names = sorted(p.name for p in SKILLS_SRC.iterdir() if (p / "SKILL.md").is_file())
+    names = repo_skills()
     for name in names:
         dest = skills_dir / name
         if dest.exists():
             backup(dest, backup_root)
-        shutil.copytree(SKILLS_SRC / name, dest,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        copy_skill(name, dest)
         print(f"  {name}")
     dest = skills_dir / "seo-pilot"
     if dest.exists():

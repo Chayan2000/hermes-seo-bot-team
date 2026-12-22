@@ -146,6 +146,29 @@ whatever the Claude Code session uses: pick Opus with `/model` to match Hermes.
 There's deliberately no `CLAUDE.md` in this repo with seo-pilot's rules,
 because those rules would block bot maintenance work here.
 
+## Using seo-pilot in Antigravity
+
+seo-pilot also runs in Google Antigravity's own agent, as a plugin. (Claude Code
+inside Antigravity uses the Claude Code setup above instead.)
+
+```bash
+GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json python setup_antigravity.py
+```
+
+Then restart Antigravity, open any folder and type
+`/seo-pilot example.com full audit`. The installer builds
+`~/.gemini/config/plugins/seo-pilot/`, which holds the skills, the
+`/seo-pilot` command (only runs when you type it) and the Google Search Console
+/ GA4 MCP server. It doesn't touch your own `mcp_config.json` or other plugins.
+
+- Turn it on or off, or remove it, on Antigravity's plugin page.
+- Re-run the installer after changing a skill or seo-pilot's prompt. The
+  previous plugin is copied to `~/.gemini/config/plugins-backup/<UTC time>/`,
+  and the OAuth file path is remembered.
+- Antigravity asks before the first use of a Google tool.
+- `agy plugin validate --strict` warns about tool names over 26 characters.
+  That's harmless here: this server's longest is 20.
+
 ## Files
 
 - `profiles/<bot>/config.yaml`: model, fallback chain, system prompt, MCP
@@ -168,6 +191,8 @@ because those rules would block bot maintenance work here.
 - `.env.example`: template for the per-profile secrets.
 - `setup.sh`: restore script for a new device.
 - `setup_claude_code.py`: installs seo-pilot into Claude Code (see above).
+- `setup_antigravity.py`: installs seo-pilot into Antigravity as a plugin (see
+  above). It reuses code from `setup_claude_code.py`.
 
 ## Known limits
 
