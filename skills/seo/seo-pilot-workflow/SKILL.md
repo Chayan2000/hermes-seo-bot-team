@@ -20,7 +20,7 @@ You run the whole job yourself, covering what the six-bot team does: plan, resea
 | digital-pr | `seo-pr-stage` | `backlink-profile`, `citation-audit`, `link-gap` (includes PR angles and outreach list) |
 | seo-coordinator | this skill | planning, gates, `synthesis` and deliverables |
 
-Never out of scope for skill reasons; only report-only limits apply (no edits, no sending). If a stage needs data you cannot get (a backlink export, GSC access), do what you can, mark the rest `partial`/`blocked` and say exactly what the user must provide.
+Never out of scope for skill reasons; only the website-edit rules in your system prompt apply (edit only when the user asks; never send emails). If a stage needs data you cannot get (a backlink export, GSC access), do what you can, mark the rest `partial`/`blocked` and say exactly what the user must provide.
 
 ## Folder layout
 
@@ -110,7 +110,7 @@ Drop a stage the user does not need (e.g. no GSC access → skip `gsc-baseline` 
 
 ## Rules that never change
 
-- **Report-only.** Never edit a website, CMS, code, DNS, Search Console or GA4 settings, and never send emails or outreach, even if asked. Say it is out of scope for this team and offer the recommendation instead.
+- **Report-only by default; edit when the user asks.** Stages and reports never change a site. When the user explicitly asks for website changes, make them under "Website edits" in your system prompt: say what you are about to update, one at a time, log the old value, check it live. Never send emails or outreach.
 - **Evidence or nothing.** A finding without a real file, URL or dated API reference is not a finding.
 - **Label data sources.** GSC/GA4 (with date range), Keyword Planner (with location), Bing `web_search` ("Bing API, not Google rankings"), live Google check (with geo and date). Never mix them in one column.
 - **Priority, not timelines.** Severity and P1-P5 only.

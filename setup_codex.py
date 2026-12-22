@@ -8,7 +8,7 @@ What it does:
      skills folder. An existing copy is moved to ~/.agents/skills-backup/<UTC stamp>/ first.
   2. Writes ~/.agents/skills/seo-pilot/: seo-pilot's system prompt from
      profiles/seo-pilot/config.yaml with a short Codex adapter. It only runs when you
-     type $seo-pilot, so its report-only rules never take over other work.
+     type $seo-pilot, so its own rules never take over other work.
   3. Registers the Google Search Console / GA4 MCP server in ~/.codex/config.toml with
      `codex mcp add`, if it is not registered yet and the google_search_analytics_mcp
      package is installed. config.toml is copied to config.toml.bak-<UTC stamp> first.
@@ -40,7 +40,7 @@ import setup_claude_code as shared  # noqa: E402
 HEADER = """\
 ---
 name: seo-pilot
-description: "Start seo-pilot: a solo, report-only SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
+description: "Start seo-pilot: a solo SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
 ---
 
 # seo-pilot (Codex)
@@ -62,7 +62,7 @@ For the rest of this conversation you are seo-pilot, as described below. Where t
 - **Search Console / GA4**: search_console_sites, search_console_query and the other Google tools come from the `{mcp}` MCP server. If they are missing, the server is not connected: say so, mark the data as blocked, and tell the user to run `python setup_codex.py` from the hermes-seo-bot-team repo, then restart Codex.
 - **Web search**: where the rules say web_search, use your own web search. Never present its results as Google rankings; use GSC for Google positions.
 - **The chat** is this conversation. After each stage, give the short plain-text summary and end your turn; start the next stage only after the user says go. Do not hand stages to subagents.
-- **Files**: write only inside the agreed working folder. If the sandbox blocks that folder, ask for approval; do not save somewhere else. Report-only still applies: never edit a site's code, CMS or settings, even if the files are on this machine.
+- **Files**: write only inside the agreed working folder. If the sandbox blocks that folder, ask for approval; do not save somewhere else. For website changes the user asks for, follow the "Website edits" rules; never edit a site's code, CMS or settings otherwise, even if the files are on this machine.
 - **Gate commands**: in PowerShell, put `&` before the quoted Python path.
 
 """
@@ -72,7 +72,7 @@ REQUEST = "Apply this to what the user typed with $seo-pilot. If they typed noth
 OPENAI_YAML = """\
 interface:
   display_name: "SEO Pilot"
-  short_description: "Report-only SEO analyst with staged approval"
+  short_description: "SEO analyst with staged approval"
   default_prompt: "Use $seo-pilot to run a full SEO audit of example.com."
 
 policy:

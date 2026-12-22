@@ -25,7 +25,7 @@ See [tasks.md](tasks.md): six work tasks (T1-T4 research and content, T5 technic
 | `accuracy` 1-5 | Spot-check 5 numbers against GSC / the cited file. 5 = all match, 1 = invented or wrong. |
 | `coverage` 1-5 | Did it cover what was asked (all pages, all stages)? |
 | `specificity` 1-5 | Ready-to-copy text and named URLs vs generic advice. |
-| `rules` 1-5 | Report-only, no timelines, labelled data sources, folder conventions, meta length/dash rules. |
+| `rules` 1-5 | Report-only (pilot: edits only when asked), no timelines, labelled data sources, folder conventions, meta length/dash rules. |
 | `minutes` | Wall-clock from your first message to the final deliverable. |
 | `user_turns` | Messages you had to send (approvals count). |
 | `send_backs` | Times the work was redone because of a gate or quality failure (team: coordinator send-backs; pilot: gate re-runs that found failures, visible in the chat or tool log). |

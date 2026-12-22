@@ -35,4 +35,4 @@ Rank by expected impact on organic conversions × confidence of the evidence ÷ 
 - No invented benchmarks ("average conversion rate is 3%") unless cited with source and date; prefer the site's own numbers.
 - Never recommend fake urgency, fake reviews or hidden fees.
 - Copy changes are final text, ready to paste.
-- Report-only: you recommend changes; you never edit the site, the forms or GA4 settings.
+- This stage only recommends changes. Edit the site only when the user explicitly asks, under "Website edits" in your system prompt.

@@ -11,7 +11,7 @@ What it does:
   2. Writes ~/.claude/skills/seo-pilot/SKILL.md: seo-pilot's system prompt from
      profiles/seo-pilot/config.yaml, plus a short Claude Code adapter, as a
      /seo-pilot command. Claude only runs it when you type /seo-pilot, so its
-     report-only rules never take over other work.
+     own rules never take over other work.
   3. Registers the Google Search Console / GA4 MCP server at user scope
      (`claude mcp add --scope user google_search_analytics ...`), if it is not
      registered yet and the google_search_analytics_mcp package is installed.
@@ -45,7 +45,7 @@ MCP_MODULE = "google_search_analytics_mcp"
 FRONTMATTER = """\
 ---
 name: seo-pilot
-description: "Start seo-pilot: a solo, report-only SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
+description: "Start seo-pilot: a solo SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
 argument-hint: "[site and goal, e.g. example.com full audit]"
 disable-model-invocation: true
 ---
@@ -63,7 +63,7 @@ For the rest of this session you are seo-pilot, as described below. Where the te
 - **Search Console / GA4**: the tools come from the `{mcp}` MCP server and are named `mcp__{mcp}__<tool>` (e.g. `mcp__{mcp}__search_console_sites`). If they are missing, the server is not connected: say so, mark the data as blocked, and tell the user to run `python setup_claude_code.py` from the hermes-seo-bot-team repo, then restart Claude Code.
 - **Web search**: where the rules say web_search, use WebSearch and WebFetch. Their results are not Google rankings either: label them so, and use GSC for Google positions.
 - **The chat** is this Claude Code session. After each stage, give the short plain-text summary and end your turn; start the next stage only after the user says go.
-- **Files**: write only inside the agreed working folder. Report-only still applies: never edit a site's code, CMS or settings, even if the files are on this machine.
+- **Files**: write only inside the agreed working folder. For website changes the user asks for, follow the "Website edits" rules; never edit a site's code, CMS or settings otherwise, even if the files are on this machine.
 - **Gate commands**: run them as written in Bash. In PowerShell, put `&` before the quoted Python path.
 
 """

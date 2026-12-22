@@ -1,7 +1,8 @@
 # Hermes SEO Bot Team
 
-SEO agents that research, audit and write reports, and never change a website
-themselves. There are two versions:
+SEO agents that research, audit and write reports. They never change a website
+on their own: seo-pilot edits one only when you ask it to, and the six-bot team
+never does. There are two versions:
 
 - **seo-pilot**: one agent that does the whole job. It runs in **Claude Code,
   Antigravity, Codex, Gemini CLI or Hermes**. Start here.
@@ -113,7 +114,7 @@ client data.
 ## The six-bot team
 
 One coordinator plans the work and enforces checkpoints and quality gates; five
-specialists each cover one part of SEO. Like seo-pilot, the team works in
+specialists each cover one part of SEO. Unlike seo-pilot, the team always works in
 **report-only mode**: it researches, analyses and writes reports for a client or
 manager to act on.
 
@@ -186,8 +187,12 @@ its inputs, process and outputs).
 - **Gates by script**: before showing a stage, the bot runs
   `skills/seo/seo-quality-gates/scripts/check_report.py` on its report and any
   title/meta sheet, and fixes the files until the script passes.
-- **Same rules**: report-only, evidence for every finding, priority but no
-  timelines, user approval between stages.
+- **Same rules**: evidence for every finding, priority but no timelines, user
+  approval between stages, no emails or outreach sent.
+- **Website edits**: report-only by default. If you explicitly ask for changes,
+  it makes them one at a time, tells you before each, logs the old value in
+  `change-log.csv` and checks the live page. It asks first before deleting
+  anything or changing URLs, redirects, plugins, theme code or site settings.
 - **Testing it**: `evals/` has 4 tasks, a rule test and a scorecard for
   running the same requests through the team and the pilot. Decide from the
   results whether to fold more specialists in.
@@ -248,7 +253,7 @@ Then restart Claude Code, open any folder and type
   `profiles/seo-pilot/config.yaml`, with the gate script's path filled in, plus
   a short note mapping Hermes terms to Claude Code (`skill_view` to the Skill
   tool, `web_search` to WebSearch, GSC tool names). The command only runs when
-  you type it, so its report-only rules never take over other work;
+  you type it, so its rules never take over other work;
 - registers the Google Search Console / GA4 MCP server at user scope, unless
   it's already registered. It reuses the Google sign-in Hermes already made on
   this device.
@@ -372,8 +377,8 @@ confirm what it installs. Then restart Gemini CLI, open any folder and type
   a skill on one device, copy it back into `skills/seo/` (and remove any client
   names, since this repo is public) before running setup.sh elsewhere, or the
   older repo copy will replace it.
-- The specialists and `seo-pilot` run with `approvals.mode: "off"`, so report-only is enforced
-  by their prompts, not by Hermes. `smart` mode would add a check, but it relies
+- The specialists and `seo-pilot` run with `approvals.mode: "off"`, so report-only (and
+  the pilot's website-edit rules) is enforced by their prompts, not by Hermes. `smart` mode would add a check, but it relies
   on Hermes' auxiliary model, which must have working credentials.
 
 ## License

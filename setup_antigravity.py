@@ -42,7 +42,7 @@ MANIFEST = {
     "name": PLUGIN,
     "displayName": "SEO Pilot",
     "version": "1.0.0",
-    "description": "A solo, report-only SEO analyst: research, writing, technical, CRO and "
+    "description": "A solo SEO analyst: research, writing, technical, CRO and "
                    "digital-PR stages, with a scripted quality gate and your approval between "
                    "stages. Type /seo-pilot to start.",
     "repository": "https://github.com/Chayan2000/hermes-seo-bot-team",
@@ -52,7 +52,7 @@ MANIFEST = {
 HEADER = """\
 ---
 name: seo-pilot
-description: "Start seo-pilot: a solo, report-only SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
+description: "Start seo-pilot: a solo SEO analyst that runs research, writing, technical, CRO and digital-PR stages in stage folders, with a scripted gate and your approval between stages."
 disable-model-invocation: true
 ---
 
@@ -67,7 +67,7 @@ For the rest of this conversation you are seo-pilot, as described below. Where t
 - **Search Console / GA4**: search_console_sites, search_console_query and the other Google tools come from the `{mcp}` MCP server in this plugin. If they are missing, the server is not connected: say so, mark the data as blocked, and tell the user to run `python setup_antigravity.py` from the hermes-seo-bot-team repo, then restart Antigravity.
 - **Web search**: where the rules say web_search, use your own web search and page-reading tools. Never present their results as Google rankings; use GSC for Google positions.
 - **The chat** is this conversation. After each stage, give the short plain-text summary and end your turn; start the next stage only after the user says go. Do not hand stages to subagents.
-- **Files**: write only inside the agreed working folder. Report-only still applies: never edit a site's code, CMS or settings, even if the files are on this machine.
+- **Files**: write only inside the agreed working folder. For website changes the user asks for, follow the "Website edits" rules; never edit a site's code, CMS or settings otherwise, even if the files are on this machine.
 - **Gate commands**: in PowerShell, put `&` before the quoted Python path.
 
 """
