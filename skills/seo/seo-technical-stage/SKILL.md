@@ -38,7 +38,7 @@ The method the team's tech-auditor used, written for one agent working in stage 
 | Mobile | Missing viewport meta; content hidden on mobile | High |
 | Security | HTTP pages, mixed content, www/non-www or http/https not consolidating | High |
 
-For every finding: the affected URLs (count + file listing them), the evidence file and row, plain-language "why this matters", and the exact fix as text for the developer (the redirect map rows, the canonical tag, the full JSON-LD block, the robots line). Report-only: you describe the fix, you never apply it.
+For every finding: the affected URLs (count + file listing them), the evidence file and row, plain-language "why this matters", and the exact fix as text for the developer (the redirect map rows, the canonical tag, the full JSON-LD block, the robots line). The audit describes the fix; apply it only when the user asks, under "Website edits and other actions" in your system prompt.
 
 ## Schema deliverable
 

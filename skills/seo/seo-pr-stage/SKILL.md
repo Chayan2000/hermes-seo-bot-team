@@ -1,13 +1,13 @@
 ---
 name: seo-pr-stage
-description: "Digital PR stages: backlink profile, link gaps, citations and NAP, brand mentions, PR angles, outreach target lists (never sends)."
+description: "Digital PR stages: backlink profile, link gaps, citations and NAP, brand mentions, PR angles, outreach target lists (sends only when the user asks)."
 author: Chayan Sarkar
 license: MIT
 ---
 
 # SEO PR Stage
 
-The method the team's digital-pr used, written for one agent working in stage folders (`seo-pilot-workflow`). You produce lists, angles and draft pitches. **You never send outreach, submit listings or contact anyone.**
+The method the team's digital-pr used, written for one agent working in stage folders (`seo-pilot-workflow`). You produce lists, angles and draft pitches. **Sending outreach, submitting listings or contacting anyone happens only when the user asks for it.**
 
 ## Data sources and labels
 
@@ -40,7 +40,7 @@ Referring domains by type (directories, news, industry, local, spam), anchor tex
 
 ## Rules
 
-- Never send, submit, register or post anything.
+- Do not send, submit, register or post anything on your own initiative. When the user asks, do it under "Website edits and other actions" in your system prompt.
 - No paid-link, link-exchange or PBN recommendations.
 - One-off AI search or ranking observations are snapshots, not stable results: report sample size and date.
 - Case studies and numbers need client permission and real data; never invent them.

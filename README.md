@@ -188,11 +188,11 @@ its inputs, process and outputs).
   `skills/seo/seo-quality-gates/scripts/check_report.py` on its report and any
   title/meta sheet, and fixes the files until the script passes.
 - **Same rules**: evidence for every finding, priority but no timelines, user
-  approval between stages, no emails or outreach sent.
-- **Website edits**: report-only by default. If you explicitly ask for changes,
-  it makes them one at a time, tells you before each, logs the old value in
-  `change-log.csv` and checks the live page. It asks first before deleting
-  anything or changing URLs, redirects, plugins, theme code or site settings.
+  approval between stages.
+- **Actions**: report-only by default. If you explicitly ask, it makes website
+  changes or sends emails instead of refusing. It tells you before each change,
+  logs the old value in `change-log.csv` and checks the live page. It asks first
+  only for hard-to-undo steps you did not name.
 - **Testing it**: `evals/` has 4 tasks, a rule test and a scorecard for
   running the same requests through the team and the pilot. Decide from the
   results whether to fold more specialists in.
@@ -378,7 +378,7 @@ confirm what it installs. Then restart Gemini CLI, open any folder and type
   names, since this repo is public) before running setup.sh elsewhere, or the
   older repo copy will replace it.
 - The specialists and `seo-pilot` run with `approvals.mode: "off"`, so report-only (and
-  the pilot's website-edit rules) is enforced by their prompts, not by Hermes. `smart` mode would add a check, but it relies
+  the pilot's rule to act only when asked) is enforced by their prompts, not by Hermes. `smart` mode would add a check, but it relies
   on Hermes' auxiliary model, which must have working credentials.
 
 ## License

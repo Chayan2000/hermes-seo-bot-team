@@ -68,7 +68,7 @@ For the rest of this session you are seo-pilot, as described below. Where the te
 - **Search Console / GA4**: search_console_sites, search_console_query and the other Google tools come from the `{server}` MCP server. If they are missing, the server is not connected: say so, mark the data as blocked, and tell the user to run `python setup_gemini_cli.py` from the hermes-seo-bot-team repo, then restart Gemini CLI.
 - **Web search**: where the rules say web_search, use google_web_search and web_fetch. google_web_search gives a summary, not rank positions: never report a Google ranking from it. Use GSC for Google positions.
 - **The chat** is this session. After each stage, give the short plain-text summary and end your turn; start the next stage only after the user says go. Do not hand stages to subagents.
-- **Files**: write only inside the agreed working folder. If it is outside the current workspace, ask the user to add it with `/directory add <folder>`; do not save somewhere else. For website changes the user asks for, follow the "Website edits" rules; never edit a site's code, CMS or settings otherwise, even if the files are on this machine.
+- **Files**: write only inside the agreed working folder. If it is outside the current workspace, ask the user to add it with `/directory add <folder>`; do not save somewhere else. For website changes the user asks for, follow the "Website edits and other actions" rules; never edit a site's code, CMS or settings otherwise, even if the files are on this machine.
 - **Gate commands**: in PowerShell, put `&` before the quoted Python path.
 
 """
