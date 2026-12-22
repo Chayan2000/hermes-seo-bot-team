@@ -144,6 +144,7 @@ def main(argv=None):
     ap.add_argument("--oauth-client", default=os.environ.get("GOOGLE_OAUTH_CLIENT_FILE", ""))
     ap.add_argument("--no-mcp", action="store_true")
     args = ap.parse_args(argv)
+    args.oauth_client = shared.oauth_path(args.oauth_client)
 
     # GEMINI_CLI_HOME is Gemini CLI's own way to move its settings folder.
     root = Path(os.environ.get("GEMINI_CLI_HOME") or Path.home()).resolve() / ".gemini"

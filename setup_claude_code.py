@@ -144,6 +144,17 @@ def install_skills(skills_dir, python, backup_root, label="the /seo-pilot comman
     return names
 
 
+def oauth_path(value):
+    """Make the OAuth file path absolute, and warn now if the file is not there."""
+    if not value:
+        return ""
+    path = Path(value).expanduser().resolve()
+    if not path.is_file():
+        print(f"WARNING: OAuth client file not found: {path}\n"
+              "  Google sign-in will fail until that file exists.\n")
+    return str(path)
+
+
 def register_mcp(python, oauth_client):
     claude = shutil.which("claude")
     if not claude:
@@ -177,6 +188,7 @@ def main(argv=None):
     ap.add_argument("--oauth-client", default=os.environ.get("GOOGLE_OAUTH_CLIENT_FILE", ""))
     ap.add_argument("--no-mcp", action="store_true")
     args = ap.parse_args(argv)
+    args.oauth_client = oauth_path(args.oauth_client)
 
     skills_dir = Path(args.skills_dir).expanduser().resolve()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")

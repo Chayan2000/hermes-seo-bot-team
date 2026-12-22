@@ -133,6 +133,7 @@ def main(argv=None):
     ap.add_argument("--oauth-client", default=os.environ.get("GOOGLE_OAUTH_CLIENT_FILE", ""))
     ap.add_argument("--no-mcp", action="store_true")
     args = ap.parse_args(argv)
+    args.oauth_client = shared.oauth_path(args.oauth_client)
 
     plugin_dir = Path(args.plugins_dir).expanduser().resolve() / PLUGIN
     mcp, note = None, "left out (--no-mcp)"

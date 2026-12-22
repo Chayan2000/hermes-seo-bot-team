@@ -138,6 +138,7 @@ def main(argv=None):
     ap.add_argument("--codex", default="")
     ap.add_argument("--no-mcp", action="store_true")
     args = ap.parse_args(argv)
+    args.oauth_client = shared.oauth_path(args.oauth_client)
 
     skills_dir = Path(args.skills_dir).expanduser().resolve()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

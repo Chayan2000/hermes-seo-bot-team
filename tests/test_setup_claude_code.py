@@ -34,6 +34,19 @@ class ExtractPrompt(unittest.TestCase):
         self.assertNotIn("fallback_providers", text)
 
 
+class OauthPath(unittest.TestCase):
+    def test_makes_absolute_and_warns_when_missing(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(scc.oauth_path(""), "")
+            self.assertEqual(scc.oauth_path("no-such-file.json"), str(Path("no-such-file.json").resolve()))
+        self.assertIn("not found", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(scc.oauth_path(__file__), str(Path(__file__).resolve()))
+        self.assertEqual(out.getvalue(), "")
+
+
 class Install(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

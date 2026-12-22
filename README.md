@@ -1,10 +1,118 @@
 # Hermes SEO Bot Team
 
-A 6-bot SEO team for Hermes Agent (Desktop app): one coordinator that plans the
-work, enforces checkpoints and quality gates, plus 5 specialists, each scoped
-to one part of SEO. The team works in **report-only mode**: it researches,
-analyses and writes reports for a client or manager to act on, and never
-changes a website itself.
+SEO agents that research, audit and write reports, and never change a website
+themselves. There are two versions:
+
+- **seo-pilot**: one agent that does the whole job. It runs in **Claude Code,
+  Antigravity, Codex, Gemini CLI or Hermes**. Start here.
+- **The six-bot team**: a coordinator and five specialists in a group chat. It
+  runs in **Hermes** only.
+
+## Quick start
+
+You need [Python](https://www.python.org/downloads/) 3.12 or later, and one of
+the AI tools below, installed and signed in to your own account. On macOS and
+Linux, type `python3` wherever this guide says `python`.
+
+### 1. Download this repo
+
+```bash
+git clone https://github.com/Chayan2000/hermes-seo-bot-team.git
+cd hermes-seo-bot-team
+python -m pip install openpyxl
+```
+
+No Git? Click **Code > Download ZIP** on GitHub, unzip it, open a terminal in
+that folder and run the last line. (`openpyxl` lets the quality check read Excel
+files.)
+
+### 2. Connect Google Search Console and GA4 (optional)
+
+You can skip this and come back later. Without it, seo-pilot still works, but
+stages that need Google data are skipped, marked as blocked, or ask you for an
+export.
+
+1. Install the Google connector, with the same `python` you'll use in step 3:
+
+   ```bash
+   python -m pip install https://github.com/Chayan2000/google-search-analytics-mcp/archive/refs/heads/main.zip
+   ```
+
+2. In the [Google Cloud console](https://console.cloud.google.com/), create a
+   project and turn on these APIs: **Google Search Console API**, **Google
+   Analytics Data API** and **Google Analytics Admin API**.
+3. Set up the OAuth consent screen. If the app is in testing mode, add your own
+   Google address as a test user.
+4. Create an **OAuth client ID** of type **Desktop app** and download its JSON
+   file. Keep it somewhere safe outside this folder, and never share it.
+
+The connector only asks for read-only access.
+
+### 3. Install seo-pilot in your tool
+
+| Tool | Install | Start |
+|---|---|---|
+| [Claude Code](#using-seo-pilot-in-claude-code) | `python setup_claude_code.py` | `/seo-pilot` |
+| [Antigravity](#using-seo-pilot-in-antigravity) | `python setup_antigravity.py` | `/seo-pilot` |
+| [Codex](#using-seo-pilot-in-codex) | `python setup_codex.py` | `$seo-pilot` |
+| [Gemini CLI](#using-seo-pilot-in-gemini-cli) | `python setup_gemini_cli.py` | `/seo-pilot` |
+| [Hermes](#setting-this-up-on-a-new-device) (also installs the six-bot team) | `bash setup.sh` | Chat with `seo-pilot` |
+
+If you did step 2, add the path to your JSON file:
+
+```bash
+python setup_claude_code.py --oauth-client "/path/to/client_secret.json"
+```
+
+For Hermes, set `GOOGLE_OAUTH_CLIENT_FILE` instead, as shown in its section.
+
+### 4. Use it
+
+Restart the tool, open a folder for your client and type a site and a goal:
+
+```text
+/seo-pilot example.com full audit
+/seo-pilot example.com keyword research for "emergency plumber", UK
+/seo-pilot example.com rewrite titles and meta descriptions for the service pages
+```
+
+1. It replies with a numbered plan and suggests a working folder. Approve or
+   change them.
+2. It does one stage at a time, saves the files, and gives you a short summary.
+   Say `go` for the next stage, or tell it what to change.
+3. At the end you get a client summary (Word) and an action list (Excel).
+
+The first time it reads Google data, a browser opens for you to sign in. Your
+tool may also ask permission to use the Google connector.
+
+Check the findings before you send them to a client: AI can make mistakes.
+
+### Updating
+
+Run `git pull` (or download the ZIP again), then run your installer again. Your
+previous copy is backed up first.
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| The command isn't there | Restart the tool completely. In Codex, type `$seo-pilot`, not `/seo-pilot`. |
+| It says Google isn't connected | Do step 2, then run the installer again with `--oauth-client`, using the same `python` for both. |
+| You added the JSON file later, but the installer says "already registered" | Run `claude mcp remove google_search_analytics --scope user` or `codex mcp remove google_search_analytics`, then run the installer again. |
+| Google says access is blocked | Add your Google address as a test user on the OAuth consent screen. |
+| You have to sign in to Google again every week | Google ends sign-ins after 7 days while an OAuth app is in testing mode. |
+| In Codex on Windows, every command fails with a "sandbox" error | Restart Codex and accept its sandbox setup prompt. |
+
+Still stuck? [Open an issue](https://github.com/Chayan2000/hermes-seo-bot-team/issues)
+with the tool, your operating system and the error text. Leave out keys and
+client data.
+
+## The six-bot team
+
+One coordinator plans the work and enforces checkpoints and quality gates; five
+specialists each cover one part of SEO. Like seo-pilot, the team works in
+**report-only mode**: it researches, analyses and writes reports for a client or
+manager to act on.
 
 ## Roster
 
@@ -82,6 +190,8 @@ its inputs, process and outputs).
   results whether to fold more specialists in.
 
 ## Setting this up on a new device
+
+This section is for Hermes. For other tools, see [Quick start](#quick-start).
 
 From Git Bash (Windows) or a terminal (macOS/Linux):
 
@@ -262,3 +372,7 @@ confirm what it installs. Then restart Gemini CLI, open any folder and type
 - The specialists and `seo-pilot` run with `approvals.mode: "off"`, so report-only is enforced
   by their prompts, not by Hermes. `smart` mode would add a check, but it relies
   on Hermes' auxiliary model, which must have working credentials.
+
+## License
+
+[MIT](LICENSE)
