@@ -123,7 +123,10 @@ def copy_skill(name, dest):
     shutil.copytree(SKILLS_SRC / name, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
 
-def install_skills(skills_dir, python, backup_root):
+def install_skills(skills_dir, python, backup_root, label="the /seo-pilot command", **command):
+    """Copy the skills and write the seo-pilot command. `command` goes to build_pilot_skill."""
+    # Build the command first, so a bad prompt fails before anything is replaced.
+    text = build_pilot_skill(PILOT_CONFIG.read_text(encoding="utf-8"), python, skills_dir, **command)
     skills_dir.mkdir(parents=True, exist_ok=True)
     names = repo_skills()
     for name in names:
@@ -136,9 +139,8 @@ def install_skills(skills_dir, python, backup_root):
     if dest.exists():
         backup(dest, backup_root)
     dest.mkdir()
-    text = build_pilot_skill(PILOT_CONFIG.read_text(encoding="utf-8"), python, skills_dir)
     (dest / "SKILL.md").write_text(text, encoding="utf-8")
-    print("  seo-pilot (the /seo-pilot command)")
+    print(f"  seo-pilot ({label})")
     return names
 
 

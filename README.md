@@ -169,6 +169,28 @@ Then restart Antigravity, open any folder and type
 - `agy plugin validate --strict` warns about tool names over 26 characters.
   That's harmless here: this server's longest is 20.
 
+## Using seo-pilot in Codex
+
+seo-pilot also runs in OpenAI Codex: the desktop app, the command line and the
+editor extension, which share one setup.
+
+```bash
+GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json python setup_codex.py
+```
+
+Then restart Codex, open any folder and type `$seo-pilot example.com full audit`
+(`$`, not `/`; you can also pick it from the skills list). The installer:
+
+- copies the skills to `~/.agents/skills/` and adds the `seo-pilot` command,
+  which only runs when you name it;
+- registers the Google Search Console / GA4 MCP server in
+  `~/.codex/config.toml` with `codex mcp add`, unless it's already registered.
+  The old config is copied to `config.toml.bak-<UTC time>` first. If it can't
+  find the `codex` program, it prints the lines to add yourself.
+
+Re-run the installer after changing a skill or seo-pilot's prompt. Earlier
+copies are moved to `~/.agents/skills-backup/<UTC time>/`.
+
 ## Files
 
 - `profiles/<bot>/config.yaml`: model, fallback chain, system prompt, MCP
@@ -193,6 +215,8 @@ Then restart Antigravity, open any folder and type
 - `setup_claude_code.py`: installs seo-pilot into Claude Code (see above).
 - `setup_antigravity.py`: installs seo-pilot into Antigravity as a plugin (see
   above). It reuses code from `setup_claude_code.py`.
+- `setup_codex.py`: installs seo-pilot into Codex (see above). It also reuses
+  code from `setup_claude_code.py`.
 
 ## Known limits
 
