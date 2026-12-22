@@ -44,6 +44,7 @@ class Skills(unittest.TestCase):
         self.assertNotIn("Claude Code", text)
         gate = (self.skills / "seo-quality-gates" / "scripts" / "check_report.py").as_posix()
         self.assertIn(f'"{PY}" "{gate}" report', text)
+        self.assertIn(f"{(self.skills / 'seo-pilot-workflow' / 'SKILL.md').as_posix()}`, and read it", text)
         policy = (self.skills / "seo-pilot" / "agents" / "openai.yaml").read_text(encoding="utf-8")
         self.assertIn("allow_implicit_invocation: false", policy)
 
