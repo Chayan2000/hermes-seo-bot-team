@@ -115,6 +115,37 @@ The script:
 **Secrets are never in this repo.** Each profile has its own `.env`; fill in the
 real keys on each device.
 
+## Using seo-pilot in Claude Code
+
+seo-pilot also runs in Claude Code (the CLI, or the extension in VS Code,
+Antigravity and other editors), with no Hermes needed. The six-bot team needs
+Hermes's group chat, so it stays Hermes-only.
+
+```bash
+GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json python setup_claude_code.py
+```
+
+Then restart Claude Code, open any folder and type
+`/seo-pilot example.com full audit`. The installer:
+
+- copies every skill in `skills/seo/` to `~/.claude/skills/`, so the skills
+  work in every folder, not only this repo;
+- writes `~/.claude/skills/seo-pilot/SKILL.md`, the `/seo-pilot` command. It
+  holds seo-pilot's system prompt, taken from
+  `profiles/seo-pilot/config.yaml`, with the gate script's path filled in, plus
+  a short note mapping Hermes terms to Claude Code (`skill_view` to the Skill
+  tool, `web_search` to WebSearch, GSC tool names). The command only runs when
+  you type it, so its report-only rules never take over other work;
+- registers the Google Search Console / GA4 MCP server at user scope, unless
+  it's already registered. It reuses the Google sign-in Hermes already made on
+  this device.
+
+Re-run the installer after changing a skill or seo-pilot's prompt. Earlier
+copies are moved to `~/.claude/skills-backup/<UTC time>/`. The model is
+whatever the Claude Code session uses: pick Opus with `/model` to match Hermes.
+There's deliberately no `CLAUDE.md` in this repo with seo-pilot's rules,
+because those rules would block bot maintenance work here.
+
 ## Files
 
 - `profiles/<bot>/config.yaml`: model, fallback chain, system prompt, MCP
@@ -136,6 +167,7 @@ real keys on each device.
 - `evals/`: team-vs-pilot test tasks and scorecard.
 - `.env.example`: template for the per-profile secrets.
 - `setup.sh`: restore script for a new device.
+- `setup_claude_code.py`: installs seo-pilot into Claude Code (see above).
 
 ## Known limits
 
