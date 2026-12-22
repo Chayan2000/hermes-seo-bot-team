@@ -123,7 +123,7 @@ Stage 5: coordinator → final report
 - **Critical/High pages must contain primary keyword**: The primary keyword must appear in the title (first segment before pipe) OR in the meta description. Validate this before saving.
 - **Homepage URL is `/`, not `/homepage/`**: When deriving slugs from site URLs, the homepage slug is empty string; display it as `/`. Never write `/homepage/` as a URL path in any report.
 - **Folder hygiene is strict**: After producing deliverables, the reports folder must contain only the user-approved formats. Remove .json, .txt, .py, test_*.docx, and any other non-standard files immediately when user directs "recommended format only".
-- **Live page extraction via curl**: When automated browser tools are unavailable, use `curl -s --max-time 10 -L -A 'Mozilla/5.0...'` + Python regex to extract title tags, meta descriptions, H1/H2/H3, and JSON-LD schema blocks from live pages. This works against Cloudflare-protected sites when the browser tool has module errors. Batch all 32 URLs in a loop with 0.3s sleep between requests.
+- **Live page extraction via curl**: When automated browser tools are unavailable, use `curl -s --max-time 10 -L -A 'Mozilla/5.0 (compatible; SEO-audit)'` + Python regex to extract title tags, meta descriptions, H1/H2/H3, and JSON-LD schema blocks from live pages. If a site returns a bot check, report it instead of working around it. Batch the URLs in a loop with 0.3s sleep between requests.
 
 ## Pre-Delivery Validation Gate (MANDATORY)
 

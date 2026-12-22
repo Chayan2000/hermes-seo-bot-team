@@ -176,7 +176,7 @@ import subprocess, re, time
 def fetch_page(url):
     r = subprocess.run(
         ['curl', '-s', '--max-time', '10', '-L',
-         '-A', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+         '-A', 'Mozilla/5.0 (compatible; SEO-audit)',
          url],
         capture_output=True, text=True
     )
@@ -191,7 +191,7 @@ h1s = re.findall(r'<h1[^>]*>(.*?)</h1>', html, re.DOTALL | re.IGNORECASE)
 # Extract JSON-LD schema
 schemas = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.DOTALL | re.IGNORECASE)
 ```
-- Always use a real browser User-Agent string to avoid Cloudflare blocking
+- Use an honest audit User-Agent, not one that claims to be a browser. If the site returns a 403 or a "Checking your browser" page, say so and ask the user to allow the audit or supply a crawl export; do not try to get around the block
 - Batch all pages in a loop with `time.sleep(0.3)` between requests
 - If `len(html) < 500`, mark the page as "BLOCKED/TIMEOUT" — do not skip it
 - Fetch sitemap first to get the definitive URL list: `curl https://example.com/page-sitemap.xml` then parse `<loc>` tags

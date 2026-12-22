@@ -85,6 +85,9 @@ Restart the tool, open a folder for your client and type a site and a goal:
 The first time it reads Google data, a browser opens for you to sign in. Your
 tool may also ask permission to use the Google connector.
 
+See a real example: [sample audit of boostitjunior.in](examples/boostitjunior/README.md),
+made with public data only.
+
 Check the findings before you send them to a client: AI can make mistakes.
 
 ### Updating

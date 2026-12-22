@@ -13,7 +13,7 @@ The method the team's tech-auditor used, written for one agent working in stage 
 
 1. **Sitemap first**: fetch `/sitemap.xml` (and child sitemaps / `robots.txt` `Sitemap:` lines). Save `sitemap-urls.csv` (url, lastmod, source sitemap). This is the URL inventory: audit **every** URL in it unless the user limits scope.
 2. **robots.txt**: save it; note disallowed paths that match sitemap URLs, and blocked CSS/JS.
-3. **Per-URL fetch** (script, 0.3-0.5 s between requests, browser-like User-Agent, 10-15 s timeout, follow redirects but record the chain). Save `pages.csv`:
+3. **Per-URL fetch** (script, 0.3-0.5 s between requests, honest User-Agent such as `Mozilla/5.0 (compatible; SEO-audit)`: some hosts block scripts that claim to be Chrome. If you get a 403 or a "Checking your browser" page, that is bot protection, not a site fault: record it, do not audit the challenge page, and ask the user to allow the audit or supply a crawl export. Use a 10-15 s timeout, follow redirects but record the chain). Save `pages.csv`:
    `url | status | final_url | redirect_hops | ttfb_ms | canonical | meta_robots | x_robots_tag | title | title_len | meta | meta_len | h1_count | h1 | lang | hreflang_count | jsonld_types | og_type | word_count | internal_links_out`
    Extract JSON-LD by parsing every `<script type="application/ld+json">` block, including items inside `@graph`.
 4. **Browser** (`browser_exec`, the user's Chrome session) only when you need JavaScript-rendered content or screenshots. Try it first in this session; if a call fails, quote the exact error and fall back to the fetch script. Never install packages to "fix" the browser tool.
