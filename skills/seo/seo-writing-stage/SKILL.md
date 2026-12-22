@@ -7,7 +7,7 @@ license: MIT
 
 # SEO Writing Stage
 
-The method the team's seo-writer used, written for one agent working in stage folders (`seo-pilot-workflow`). Inputs come from earlier stages' `output\` files listed in the stage `CONTEXT.md`; read those files, not your memory of them.
+The method the team's seo-writer used, written for one agent working in stage folders (`seo-pilot-workflow`). Inputs come from earlier stages' `output/` files listed in the stage `CONTEXT.md`; read those files, not your memory of them.
 
 Everything you recommend is **final, ready-to-copy text**: the exact title, the exact meta, the exact H2s, the exact JSON-LD. "Add the keyword to the title" is not a recommendation.
 
@@ -36,7 +36,7 @@ Everything you recommend is **final, ready-to-copy text**: the exact title, the 
 2. Sheet columns, in this order: `URL | Primary Keyword | Current Title | Current Title Length | Suggested Title | Suggested Title Length | Current Meta | Current Meta Length | Suggested Meta | Suggested Meta Length | Reason`.
 3. Primary keyword per URL comes from `keyword-map.csv` when it exists; otherwise from GSC top query for that page; label which.
 4. Write every suggestion, compute lengths in code, not by eye.
-5. Save as `meta-rewrite.xlsx` in `output\`, run the `meta` gate, fix every FAIL, re-run until PASS.
+5. Save as `meta-rewrite.xlsx` in `output/`, run the `meta` gate, fix every FAIL, re-run until PASS.
 
 ## content-brief
 

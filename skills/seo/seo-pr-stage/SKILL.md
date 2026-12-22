@@ -26,7 +26,7 @@ Referring domains by type (directories, news, industry, local, spam), anchor tex
 ## citation-audit (local businesses)
 
 1. Take the official NAP (name, address, phone) from the site's contact page and confirm it with the user if pages disagree.
-2. Check Google Business Profile (via search), and the main directories for the country (for the UK e.g. Yell, Thomson Local, Scoot, Cylex, FreeIndex, Bing Places, Apple Business Connect, plus industry directories).
+2. Check Google Business Profile (via search), and Bing Places, Apple Business Connect, and the main general and industry directories for the business's country. Examples: UK: Yell, Thomson Local, FreeIndex; US: Yelp, BBB, Yellow Pages; Canada: YellowPages.ca, Yelp; Australia: Yellow Pages, True Local; India: Justdial, Sulekha, IndiaMART. For any other country, find them with `web_search` and open each one to confirm it is still active.
 3. Save `citations.csv`: `directory | listing URL | found? | name | address | phone | website | matches official NAP? | issue`.
 4. Findings: inconsistent NAP, duplicates, missing high-value listings, with the listing URLs as evidence.
 

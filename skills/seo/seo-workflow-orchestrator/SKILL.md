@@ -21,7 +21,7 @@ Each stage produces a structured artifact → coordinator presents it → user s
 - Every deliverable must be easy to understand and shareable (PDF, Word, Excel, plain text)
 - **Priority-only severity**: Use Critical/High/Medium/Low/Info — **NO timelines, NO implementation steps**
 - Each finding includes: severity (business impact), effort (resource estimate), evidence paths, `next_action_needed` with "why" rationale
-- All reports consolidated in a single user-specified folder (e.g., `<reports-root>\<Project> SEO Reports\`)
+- All reports consolidated in a single user-specified folder (e.g., `<reports-root>/<Project> SEO Reports/`)
 
 ## Deliverable Formats Required
 
@@ -178,7 +178,7 @@ When user gives a high-level goal:
 
 ## Structured Output Format (MANDATORY)
 
-Every specialist MUST save this JSON structure as `<working folder>\<specialist>\<stage>-report.json` and post only a short plain-text handoff in the chat (format in seo-output-validator). Never paste it into the chat:
+Every specialist MUST save this JSON structure as `<working folder>/<specialist>/<stage>-report.json` and post only a short plain-text handoff in the chat (format in seo-output-validator). Never paste it into the chat:
 
 ```json
 {
@@ -213,7 +213,7 @@ Before presenting to user, coordinator verifies:
 | Completeness | `next_action_needed` maps to a valid workflow stage |
 | No hallucination | No claims without evidence paths |
 
-**Evidence** can be an absolute local file path (e.g., `<project-folder>\work\crawl\report.json`), a live URL (e.g., `https://example.com/sitemap.xml`), or an API reference with date (e.g., "GSC Search Analytics API, 2026-12-10"). Local paths must be absolute: each bot has its own working directory, so a relative path from one bot does not resolve for the coordinator. Coordinator verifies paths and spot-checks URLs.
+**Evidence** can be an absolute local file path (e.g., `<project-folder>/work/crawl/report.json`), a live URL (e.g., `https://example.com/sitemap.xml`), or an API reference with date (e.g., "GSC Search Analytics API, 2026-12-10"). Local paths must be absolute: each bot has its own working directory, so a relative path from one bot does not resolve for the coordinator. Coordinator verifies paths and spot-checks URLs.
 
 If gate fails → coordinator sends back to specialist with specific fix needed.
 

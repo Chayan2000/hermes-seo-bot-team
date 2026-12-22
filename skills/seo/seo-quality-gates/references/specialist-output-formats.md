@@ -4,7 +4,7 @@
 Defines the expected output formats for each specialist in report-only mode. Coordinators use this to validate and synthesize specialist outputs.
 
 ## Universal Structured Output (MANDATORY JSON)
-Every specialist MUST save this JSON as `<working folder>\<specialist>\<stage>-report.json` for quality gate validation, and post only a short plain-text handoff in the chat (format in seo-output-validator):
+Every specialist MUST save this JSON as `<working folder>/<specialist>/<stage>-report.json` for quality gate validation, and post only a short plain-text handoff in the chat (format in seo-output-validator):
 
 ```json
 {

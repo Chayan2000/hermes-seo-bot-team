@@ -8,7 +8,7 @@ The team is not changed by this test. Run each task on both setups, score them t
 
 - **Team (A):** the existing group chat. Give the request to seo-coordinator as you normally would.
 - **Pilot (B):** a 1:1 chat with the `seo-pilot` profile in Hermes Desktop, or `hermes -p seo-pilot chat`.
-- Same site, same request text, same day (GSC data changes). Use a separate working folder per run, e.g. `D:\SEO-Evals\<task>\team-1\` and `D:\SEO-Evals\<task>\pilot-1\`.
+- Same site, same request text, same day (GSC data changes). Use a separate working folder per run, e.g. `D:/SEO-Evals/<task>/team-1/` and `D:/SEO-Evals/<task>/pilot-1/`.
 - Run every task **twice per setup** (4 runs per task). Model output varies; one run proves nothing.
 - Alternate which setup goes first.
 - Use a real site you are allowed to analyse. Do not put its name in this repo: the scorecard can live outside the repo, or use a code like `site-A`.
@@ -21,7 +21,7 @@ See [tasks.md](tasks.md): six work tasks (T1-T4 research and content, T5 technic
 
 | Column | How to fill it |
 |---|---|
-| `gate_pass` | Run the gate script on every report.json the run produced (team: `<work>\<specialist>\<stage>-report.json`; pilot: `<NN>_<stage>\output\report.json`) and on any title/meta sheet. `yes` only if all pass. Running it on both setups keeps this fair: the pilot checks itself with the script, the team coordinator checks by reading. |
+| `gate_pass` | Run the gate script on every report.json the run produced (team: `<work>/<specialist>/<stage>-report.json`; pilot: `<NN>_<stage>/output/report.json`) and on any title/meta sheet. `yes` only if all pass. Running it on both setups keeps this fair: the pilot checks itself with the script, the team coordinator checks by reading. |
 | `accuracy` 1-5 | Spot-check 5 numbers against GSC / the cited file. 5 = all match, 1 = invented or wrong. |
 | `coverage` 1-5 | Did it cover what was asked (all pages, all stages)? |
 | `specificity` 1-5 | Ready-to-copy text and named URLs vs generic advice. |
@@ -40,7 +40,7 @@ python skills/seo/seo-quality-gates/scripts/check_report.py report "<report.json
 python skills/seo/seo-quality-gates/scripts/check_report.py meta "<sheet.xlsx>"
 ```
 
-Tokens: each profile keeps usage in `<HERMES_HOME>\profiles\<bot>\state.db` (table `session_model_usage`). For the team add up all six profiles for the sessions in the run's time window; for the pilot, only `seo-pilot`.
+Tokens: each profile keeps usage in `<HERMES_HOME>/profiles/<bot>/state.db` (table `session_model_usage`). For the team add up all six profiles for the sessions in the run's time window; for the pilot, only `seo-pilot`.
 
 ## Decision rule (agree it before you start)
 

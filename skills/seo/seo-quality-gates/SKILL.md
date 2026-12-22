@@ -11,7 +11,7 @@ Auto-checked by the coordinator before presenting any specialist output to the u
 
 ## Gates
 
-Run every gate on the report JSON file named in the specialist's chat handoff (`<working folder>\<specialist>\<stage>-report.json`), not on the chat message.
+Run every gate on the report JSON file named in the specialist's chat handoff (`<working folder>/<specialist>/<stage>-report.json`), not on the chat message.
 
 ### 1. Structure Gate
 - The handoff names an absolute path to the report file, and the file exists

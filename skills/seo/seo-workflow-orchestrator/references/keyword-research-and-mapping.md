@@ -1,12 +1,12 @@
 # Keyword Research + Keyword-to-URL Mapping Workflow
 
-Custom 2-stage workflow for: "find the keywords to target for our main services (London/UK), group by search intent, map each to an existing page or say a new page is needed."
+Custom 2-stage workflow for: "find the keywords to target for our main services (<city>/<country>), group by search intent, map each to an existing page or say a new page is needed."
 
 ## Stages
-1. **seo-researcher (`keyword-research`)**: services from the live site; keywords per market (London vs UK kept separate); intent per keyword; sitemap crawl of EVERY indexable URL with title + H1 (also catch nav-linked URLs missing from the sitemap); GSC query-level, page-level and query x page pulls; candidates without data marked `unverified`. Gap signals only, not final mapping.
+1. **seo-researcher (`keyword-research`)**: services from the live site; keywords per market (city vs country kept separate); intent per keyword; sitemap crawl of EVERY indexable URL with title + H1 (also catch nav-linked URLs missing from the sitemap); GSC query-level, page-level and query x page pulls; candidates without data marked `unverified`. Gap signals only, not final mapping.
 2. **seo-writer (`keyword-mapping`)**: one primary URL per keyword (existing page, or new page with slug + type), one-line reason tied to intent and the page's live title/H1/content, owner vs non-owner for overlapping pages, priority, hand review of top rows.
 
-If the user names only a working folder, propose `<working folder>\reports` as the reports folder in the plan. Deliverables: Excel keyword map (one row per keyword) + short Word summary.
+If the user names only a working folder, propose `<working folder>/reports` as the reports folder in the plan. Deliverables: Excel keyword map (one row per keyword) + short Word summary.
 
 ## Data the researcher must pull up front
 - GSC **query x page** (dimensions=query,page) as well as query-only and page-only pulls. Page-level averages are NOT per-query positions; using them produced a false "two pages both rank for the lead keyword" claim and a false cannibalisation story that had to be withdrawn in both stages.
@@ -15,7 +15,7 @@ If the user names only a working folder, propose `<working folder>\reports` as t
 
 ## Mapping-sheet rules
 - Priority must account for intent: donation, charity, informational and intent-mismatch terms are capped at Low even with huge impressions. A rule scoring impressions alone mis-rates them Critical.
-- Count new pages as distinct slugs, not flagged keywords (two keywords can share one guide). Put non-London towns under the UK market. Slugs: lowercase, hyphens, no spaces.
+- Count new pages as distinct slugs, not flagged keywords (two keywords can share one guide). Put towns outside the target city under the country market. Slugs: lowercase, hyphens, no spaces.
 - Include a `Hand-reviewed (Y/N)` column; hand-check at least the top 30 rows by impressions and say plainly that other rows were rule-assigned.
 - Recommendations are options for the client to decide (report-only), never instructions such as "implement 301s".
 - Keep the source beside each metric; volume/KD/CPC stay `unverified` without a keyword tool; never invent them.

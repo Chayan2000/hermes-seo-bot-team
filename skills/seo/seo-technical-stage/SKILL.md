@@ -7,7 +7,7 @@ license: MIT
 
 # SEO Technical Stage
 
-The method the team's tech-auditor used, written for one agent working in stage folders (`seo-pilot-workflow`). Technical audits produce a lot of raw data: **keep it in files, not in the conversation.** Write a script that fetches and parses, saves CSV/JSON to `output\`, and prints only counts and the top rows. Then read back the parts you need.
+The method the team's tech-auditor used, written for one agent working in stage folders (`seo-pilot-workflow`). Technical audits produce a lot of raw data: **keep it in files, not in the conversation.** Write a script that fetches and parses, saves CSV/JSON to `output/`, and prints only counts and the top rows. Then read back the parts you need.
 
 ## Data gathering, in this order
 

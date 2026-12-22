@@ -7,7 +7,7 @@ license: MIT
 
 # SEO Research Stage
 
-The method the team's seo-researcher used, written for one agent working in stage folders (`seo-pilot-workflow`). Save everything to the stage's `output\` folder and cite it by absolute path.
+The method the team's seo-researcher used, written for one agent working in stage folders (`seo-pilot-workflow`). Save everything to the stage's `output/` folder and cite it by absolute path.
 
 ## Data sources and how to label them
 
@@ -17,7 +17,7 @@ The method the team's seo-researcher used, written for one agent working in stag
 | GA4 (same MCP) | Organic sessions, engagement, conversions per landing page | `GA4 Data API, <start>-<end>` |
 | Keyword Planner (Google Ads API or a CSV the user exports) | Search volume, competition, bid ranges | `Google Ads Keyword Planner, <location>, <date>` |
 | `web_search` | Who ranks, SERP features, competitor discovery | `Bing API via web_search, <locale>, <date>: not Google rankings` |
-| Live Google check (geo-rank-tracker, user's Chrome) | Confirmed Google positions for a location | `Live Google, gl=<cc>, <location>, <date>, <N> results checked` |
+| Live Google check (a rank-tracking skill if one is installed, otherwise the browser tool or a check the user runs) | Confirmed Google positions for a location | `Live Google, gl=<cc>, <location>, <date>, <N> results checked` |
 | User ranking reports | Historic positions | `<file path> (tool, export date)` |
 
 - No source, no number. If volume data is unavailable, write "volume: not available" rather than estimating.
@@ -33,7 +33,7 @@ The method the team's seo-researcher used, written for one agent working in stag
    - queries: clicks, impressions, CTR, position (top 1,000 by impressions). This is the site's position for a query.
    - pages: clicks, impressions, CTR, position
    - query × page pairs for the top pages (needed for cannibalization and mapping). They show which URL ranks; never quote a query × page position as the site's ranking for the query.
-3. Save each pull as CSV in `output\` (`gsc-queries.csv`, `gsc-pages.csv`, `gsc-query-page.csv`), with the date range in the report.
+3. Save each pull as CSV in `output/` (`gsc-queries.csv`, `gsc-pages.csv`, `gsc-query-page.csv`), with the date range in the report.
 4. Find and report:
    - High impressions, low CTR on position 1-10 (title/meta opportunity): list query, page, position, CTR.
    - Queries on position 8-20 with real impressions (quick-win content opportunities).

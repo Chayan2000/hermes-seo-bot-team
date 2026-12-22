@@ -21,4 +21,4 @@ The connector holds one login per `account_id`. If the site is not in `search_co
 9. Out-of-area or off-topic pages with impressions and few clicks (location pages for areas the client may not serve): ask the client to confirm service areas before recommending removal.
 10. GA4 by channel (sessions, conversions, YoY), key events, and `(not set)` landing pages.
 
-Save derived tables to `output\` and cite them as evidence.
+Save derived tables to `output/` and cite them as evidence.

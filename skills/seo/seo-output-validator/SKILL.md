@@ -11,7 +11,7 @@ Every specialist saves its findings as structured JSON in a file and posts only 
 
 ## Where the JSON goes
 
-Save it as `<working folder>\<your profile name>\<stage>-report.json`, next to the readable `<stage>-report.md`. Use the stage name you were assigned, so a later stage never overwrites an earlier one. See `references/working-folder-convention.md` for the full folder layout.
+Save it as `<working folder>/<your profile name>/<stage>-report.json`, next to the readable `<stage>-report.md`. Use the stage name you were assigned, so a later stage never overwrites an earlier one. See `references/working-folder-convention.md` for the full folder layout.
 
 ## Chat handoff (the only thing you post)
 
