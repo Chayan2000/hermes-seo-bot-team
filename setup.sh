@@ -71,7 +71,6 @@ if [ -n "$PYTHON" ] && "$PYTHON" -c 'import google_search_analytics_mcp' >/dev/n
   echo "  google_search_analytics_mcp already installed"
 elif [ -n "$PYTHON" ]; then
   src="$HOME/google-search-analytics-mcp"
-  # Private repo: needs git credentials for GitHub on this device.
   if [ ! -d "$src" ]; then
     git clone "$GSC_MCP_REPO" "$src" || echo "  clone failed: clone $GSC_MCP_REPO to $src yourself"
   fi

@@ -97,8 +97,8 @@ The script:
   `%LOCALAPPDATA%\hermes` on Windows, `~/.hermes` elsewhere; override with
   `HERMES_HOME`);
 - installs the `hermes-seo` plugin and the Google Search Console / GA4 MCP
-  server (clones the private `google-search-analytics-mcp` repo if it is not
-  installed, so GitHub credentials are needed on the device);
+  server (clones the public `google-search-analytics-mcp` repo if it is not
+  installed);
 - installs each profile's `config.yaml` (backing up any existing one) and pins
   the MCP server's `python` to this device's interpreter (override with
   `PYTHON`). For `seo-pilot` it also fills in the gate script's absolute path;
