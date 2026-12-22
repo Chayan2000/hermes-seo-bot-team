@@ -191,6 +191,31 @@ Then restart Codex, open any folder and type `$seo-pilot example.com full audit`
 Re-run the installer after changing a skill or seo-pilot's prompt. Earlier
 copies are moved to `~/.agents/skills-backup/<UTC time>/`.
 
+## Using seo-pilot in Gemini CLI
+
+Google moved personal accounts (free, AI Pro and AI Ultra) from Gemini CLI to
+Antigravity's `agy` command line on 18 June 2026. With one of those, use the
+Antigravity setup above. This one is for Gemini CLI with an API key, Vertex AI
+or a Code Assist licence.
+
+```bash
+npm install -g @google/gemini-cli
+GOOGLE_OAUTH_CLIENT_FILE=/path/to/client_secret.json python setup_gemini_cli.py
+```
+
+Run it in a terminal: Gemini CLI asks you to trust the extension's folder and
+confirm what it installs. Then restart Gemini CLI, open any folder and type
+`/seo-pilot example.com full audit`.
+
+- The installer builds the extension in `~/.gemini/seo-pilot-extension/` and
+  installs it with `gemini extensions install`. It holds the skills, the
+  `/seo-pilot` command and the Google Search Console / GA4 MCP server.
+- Re-run it after changing a skill or seo-pilot's prompt. The installed copy is
+  saved to `~/.gemini/extensions-backup/<UTC time>/` first.
+- Gemini CLI also reads Codex's `~/.agents/skills/`. If you use both, re-run
+  both installers after a change, because Codex's copies win, and run
+  `gemini skills disable seo-pilot` to hide Codex's version of the command.
+
 ## Files
 
 - `profiles/<bot>/config.yaml`: model, fallback chain, system prompt, MCP
@@ -217,6 +242,8 @@ copies are moved to `~/.agents/skills-backup/<UTC time>/`.
   above). It reuses code from `setup_claude_code.py`.
 - `setup_codex.py`: installs seo-pilot into Codex (see above). It also reuses
   code from `setup_claude_code.py`.
+- `setup_gemini_cli.py`: installs seo-pilot into Gemini CLI as an extension (see
+  above). It reuses code from the Claude Code and Antigravity installers.
 
 ## Known limits
 
