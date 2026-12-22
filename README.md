@@ -122,17 +122,17 @@ manager to act on.
 
 | Profile | Role | Primary model | Fallback 1 | Fallback 2 | Fallback 3 |
 |---|---|---|---|---|---|
-| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Terra |
-| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
-| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
-| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
-| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
-| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | Claude Sonnet 5.5 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `seo-coordinator` | Plans, assigns, checks, presents. The only bot that talks to the user | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Terra |
+| `seo-researcher` | Keyword research, intent, competitor and keyword gaps, GSC/GA4 baselines, ranking reports | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `seo-writer` | Content audits and E-E-A-T, briefs, titles, meta descriptions, headings, keyword-to-URL mapping | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `cro-specialist` | Conversion paths, forms and CTAs, trust signals, UX audits, GA4 funnels, CRO test ideas | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `digital-pr` | Backlink profile, link-building angles, citations and NAP, brand mentions, outreach lists | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
+| `tech-auditor` | Crawlability, indexation, speed and Core Web Vitals, schema, redirects, sitemaps, robots.txt | Claude Sonnet 5.6 | Claude Haiku 5.5 | NVIDIA Nemotron 3 Ultra | GPT-5.6 Luna |
 
-Model IDs: `claude-sonnet-5-5`, `claude-haiku-5-5`, and NVIDIA's
+Model IDs: `claude-sonnet-5-6`, `claude-haiku-5-5`, and NVIDIA's
 `nvidia/nemotron-3-ultra-550b-a55b`.
 
-Claude Sonnet 5.5 is primary for every bot, so nearly all usage goes to
+Claude Sonnet 5.6 is primary for every bot, so nearly all usage goes to
 Anthropic. Each fallback triggers only when the model before it errors or
 rate-limits. Because every bot shares the same primary, an Anthropic outage
 moves the whole team to Haiku, then to NVIDIA, at once.
@@ -177,7 +177,7 @@ its inputs, process and outputs).
   coordinator's planning, gates and synthesis, and has the same workflow
   templates (full audit, kickoff, new page, refresh, local SEO, and more), run
   as stages in order.
-- **Model**: Claude Opus 5.5 (`claude-opus-5-5`), then Claude Sonnet 5.5, Claude
+- **Model**: Claude Opus 5.6 (`claude-opus-5-6`), then Claude Sonnet 5.6, Claude
   Haiku 5.5, NVIDIA Nemotron 3 Ultra and GPT-5.6 Terra as fallbacks.
 - **How it works**: `skills/seo/seo-pilot-workflow/SKILL.md`. Each project gets
   `<folder>/CONTEXT.md` plus `01_<stage>/`, `02_<stage>/`, ... each with its own

@@ -1,5 +1,5 @@
 model:
-  default: claude-sonnet-5-5
+  default: claude-sonnet-5-6
   provider: anthropic
 _config_version: 57
 agent:

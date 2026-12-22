@@ -1,5 +1,5 @@
 model:
-  default: claude-opus-5-5
+  default: claude-opus-5-6
   provider: anthropic
 _config_version: 57
 approvals:
@@ -84,7 +84,7 @@ _default_plugins_installed:
   - weixin
 fallback_providers:
   - provider: anthropic
-    model: claude-sonnet-5-5
+    model: claude-sonnet-5-6
   - provider: anthropic
     model: claude-haiku-5-5
   - provider: nvidia
