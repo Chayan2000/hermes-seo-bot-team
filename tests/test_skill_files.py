@@ -109,6 +109,57 @@ class Scripts(unittest.TestCase):
         self.assertIn('<a href="https://example.com/w">our page</a>', (out / "with-faq-body.html").read_text(encoding="utf-8"))
         self.assertTrue((out / "with-faq.docx").is_file())
 
+    def test_keyword_planner_pull(self):
+        server = self.tmp / "server.py"
+        server.write_text(
+            "import json, sys\n"
+            "print('starting up', flush=True)\n"
+            "for line in sys.stdin:\n"
+            "    m = json.loads(line)\n"
+            "    if 'id' not in m: continue\n"
+            "    print(json.dumps({'jsonrpc': '2.0', 'method': 'notifications/message'}), flush=True)\n"
+            "    a = m['params'].get('arguments', {})\n"
+            "    if m['method'] == 'initialize': res = {}\n"
+            "    else:\n"
+            "        d = {'ideas': [{'keyword': 'idea'}]} if m['params']['name'] == 'get_keyword_ideas' else {'metrics': [\n"
+            "            {'keyword': k, 'avg_monthly_searches': 50, 'monthly_search_volumes':\n"
+            "             [{'month': 'JANUARY', 'year': 2026, 'monthly_searches': 40}]} for k in a['keywords'] if k != 'missing']}\n"
+            "        res = {'content': [{'text': json.dumps(d)}]}\n"
+            "    print(json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': res}), flush=True)\n", encoding="utf-8")
+        words = self.tmp / "words.txt"
+        words.write_text("\n".join([f"widget {i}" for i in range(24)] + ["missing"]), encoding="utf-8")
+        script = SKILLS / "seo-research-stage" / "scripts" / "keyword_planner_pull.py"
+        r = run(script, words, self.tmp / "kp", "gb", "--ideas", "widget",
+                KEYWORD_PLANNER_MCP=f'"{sys.executable}" "{server}"')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = list(csv.DictReader((self.tmp / "kp" / "keyword-planner-gb.csv").read_text(encoding="utf-8").splitlines()))
+        self.assertEqual((len(rows), rows[0]["kp_avg_monthly_searches"], rows[0]["Jan-2026"]), (24, "50", "40"))
+        self.assertIn("['missing']", r.stdout)
+        self.assertIn("1 ideas saved", r.stdout)
+        r = run(script, words, self.tmp / "kp", "GB", KEYWORD_PLANNER_MCP="")
+        self.assertIn("KEYWORD_PLANNER_MCP is not set", r.stderr)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "needs pillow")
+    def test_compose_feature_image(self):
+        from PIL import Image
+        raw = Image.new("RGB", (1600, 1000), "white")
+        raw.paste((40, 90, 60), (800, 0, 1600, 1000))   # photo on the right
+        raw.paste((0, 0, 0), (100, 130, 600, 330))      # title, too close to the logo
+        raw.save(self.tmp / "raw.png")
+        Image.new("RGBA", (330, 100), (200, 0, 0, 255)).save(self.tmp / "logo.png")
+        script = SKILLS / "seo-writing-stage" / "scripts" / "compose_feature_image.py"
+        r = run(script, self.tmp / "raw.png", self.tmp / "logo.png", self.tmp / "out.jpg")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("title moved", r.stdout)
+        with Image.open(self.tmp / "out.jpg") as im:
+            self.assertEqual(im.size, (1600, 900))
+            self.assertGreater(im.getpixel((200, 110))[0], 150)         # logo pasted
+            self.assertGreater(min(im.getpixel((200, 185))), 235)       # clear gap under it
+            self.assertLess(max(im.getpixel((300, 300))), 40)           # title still there
+        Image.new("RGB", (1600, 900), "white").save(self.tmp / "raw.png")
+        r = run(script, self.tmp / "raw.png", self.tmp / "logo.png", self.tmp / "out.jpg")
+        self.assertIn("no photo found", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

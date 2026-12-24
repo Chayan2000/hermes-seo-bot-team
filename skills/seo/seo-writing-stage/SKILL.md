@@ -9,12 +9,19 @@ license: MIT
 
 The method the team's seo-writer used, written for one agent working in stage folders (`seo-pilot-workflow`). Inputs come from earlier stages' `output/` files listed in the stage `CONTEXT.md`; read those files, not your memory of them.
 
+Feature images for posts (made with ChatGPT in the user's Chrome, real logo pasted with `scripts/compose_feature_image.py`): see `references/chatgpt-feature-images.md`.
+
 Everything you recommend is **final, ready-to-copy text**: the exact title, the exact meta, the exact H2s, the exact JSON-LD. "Add the keyword to the title" is not a recommendation.
 
 ## Title and meta rules (the `meta` gate checks these)
 
 - Title 50-60 characters, meta description 150-160 characters.
 - Primary keyword in the first ~25 characters of the title and early in the meta.
+- If the user sets a tighter limit (e.g. strictly under 60 and under 160), check it in your own code: the `meta` gate still passes exactly 60 or 160.
+- When the user gives a target keyword list, map each keyword to one main page and check that page's title, meta and H1 for it. Change only pages where it is missing or replaced by a variation. Use it naturally: accept plurals, hyphens and official names, keep the site's spelling, and do not push keywords into dated reports or link text that must match existing sentences. Tell the user which variations you kept and why.
+- The title must START with the primary keyword and the meta must LEAD with it (the `meta` gate compares the opening words case-insensitively). So pick the primary keyword as the exact phrase you write first, e.g. title `Garden Chairs | Wood, Metal and Folding Sets Online`, meta `Garden chairs in wood, metal and folding styles...`. If the natural title opens differently, change the sheet's Primary Keyword to the phrase it opens with (a real keyword from the map) instead of forcing awkward wording.
+- Write titles/metas as data, then loop in code: assert length ranges and opening-keyword match for every row before saving; metas written with a lead phrase usually overshoot 160, so trim by rewording a clause by hand, never by auto-truncating at a comma (it leaves dangling fragments).
+- Do not put unverifiable claims in copy ("fast", "in minutes", "today"); use only what the live page states.
 - No em/en dashes or `--`: separate with ` | `.
 - Unique title per URL. Homepage is `/`, never `/homepage/`.
 - No placeholders (`[Brand]`, `TBD`), no advice text in a "suggested" column.
@@ -37,11 +44,23 @@ Everything you recommend is **final, ready-to-copy text**: the exact title, the 
 3. Primary keyword per URL comes from `keyword-map.csv` when it exists; otherwise from GSC top query for that page; label which.
 4. Write every suggestion, compute lengths in code, not by eye.
 5. Save as `meta-rewrite.xlsx` in `output/`, run the `meta` gate, fix every FAIL, re-run until PASS.
-6. Dated report archives (daily/weekly reports, PDF-only pages): follow `references/report-archive-metas.md`.
+6. Check that each current title and meta matches what the business sells, not only its length: a template can describe a different industry and still pass every length rule. On shops, also check that it describes that product: duplicated products keep the short description of the item they were copied from, and the SEO plugin outputs it as the meta (a desk described as a bookcase). Put these rows first.
+   For products, use the visible price with its tax wording and assert in code that it equals the live price, handling whole-pound prices as well as decimals. Take sizes and materials from the page or its current description.
+   High impressions with very few clicks can mean the wrong intent (people wanting a guide, on a shop page): check the page's queries and do not promise that a new meta will lift clicks.
+   Also compare `og:title`, `og:description` and `og:image` with the page topic: a duplicated page keeps the source page's social text and image even when its title and meta are right.
+7. Dated report archives (daily/weekly reports, PDF-only pages): follow `references/report-archive-metas.md`.
 
 ## alt-text and internal links (ready-to-implement document)
 
 Follow `references/alt-text-and-internal-links.md`; it also covers finding and adding links between existing blogs. After publishing new blogs, offer this, because new posts start with no incoming links. Always: look at each image before describing it, count only body links as existing links, link to the canonical URL, give exact find and replace text, and mark every added sentence so the user can decide on client approval.
+
+## category-page content (shop categories, for client approval)
+
+1. Read what the category sells: crawl all its listing pages, then take sizes, colours and materials from the product pages. Read one or two category pages that already have approved copy for house style, and the delivery page for service claims.
+2. Sort the user's keyword list before writing: exact where it reads naturally, a close wording where the exact phrase is ungrammatical ("chairs garden cheap"), and left out where another page should rank for it. Never write "near me" phrases into copy; name the location instead. Forcing the whole list in makes category pages compete with each other.
+3. Link to subcategories, products and the quote path. Assert that every link returns 200, does not redirect and is its own canonical, because a quote or category address can redirect or no longer exist. Check that a linked category really contains the products the sentence names.
+4. Deliver a client-facing Word file (page URL, title, meta, copy with live links, an approval line per page), paste-ready HTML per page, and an internal keyword map (keyword, exact/close/other page, best page, GSC figures).
+5. In the reply, say how many keywords were exact, close and left out, and why, and list the service claims the client should confirm. Publish only after approval.
 
 ## location-pages (page plan for regions/cities)
 
@@ -90,6 +109,17 @@ Always-on rules:
 - Never state a price, turnaround or guarantee for the client's service unless the live site shows it. Mark it "client to confirm".
 - Every sentence with a specific (fee, rule, product feature, superlative) must match its saved source text; grep the source file while writing and soften anything it does not say, because the pre-publish fact-check otherwise has to rewrite whole paragraphs.
 - When the full keyword reads ungrammatically in a title, put a shorter real lead phrase in the Primary Keyword column so the `meta` gate passes with natural wording.
+
+## draft-revision (apply reviewer feedback / add internal links to a client blog .docx)
+
+Editing a local draft document is in scope (it is writing, not publishing). Edit at run level with `python-docx` so formatting survives; `add_hyperlink` in `scripts/build_posts.py` shows how to insert a link.
+
+1. Dump the draft with run boundaries and bold flags; map every feedback row ("Page N, quote") to a paragraph by its text, not by page number.
+2. Change ONLY the paragraphs the feedback names when the user says so; keep keyword runs bold. Write a new `_revised.docx` (or `_internal-links.docx`) next to the original, then diff plain text of all blocks against the input to prove nothing else moved.
+3. Feedback that says "verify" (prices, address, delivery terms) is checked on the live site, not assumed: product search/listing for prices, sitewide footer or contact page for address, delivery page for terms. Change the copy only if it differs; report "matches live site" with the URL otherwise.
+4. Forced exact-match keywords ("garden chairs <city> buyers can..."): rewrite the sentence around the keyword with "in <city>" inserted, keeping it bold; fix plurals the reviewer flags.
+5. Internal links: collect candidate targets from the live nav, check each with curl (status + `<title>`), and pick the page whose title matches the anchor's keyword. Link each keyword once, at its first appearance; leave repeats in the closing section unlinked. If no page targets a keyword (404 on obvious slugs), leave it unlinked and report the missing landing page as a gap. Never guess a URL: e.g. `/contact-us/` vs `/contact/`. A 404 page still shows the sitewide footer, so check status codes, not just the visible text.
+6. Reply with a table: feedback item or anchor, the change, target URL; plus anything verified as already correct.
 
 ## content-refresh
 

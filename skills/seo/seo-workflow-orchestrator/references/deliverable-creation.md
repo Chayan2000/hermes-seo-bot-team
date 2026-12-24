@@ -204,6 +204,12 @@ schemas = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?
 - **Summary row**: Include totals (pages audited, issues found by priority) before the detail table
 - **Why This Matters** section: One paragraph at the top in plain language explaining the business impact
 
+## When the user asks to "share what to implement" (not just recommendations)
+A client summary with P1-P5 reasoning is not implementable on its own — a row like "Publish new titles/descriptions for all 20 pages" tells the user THAT something should happen, not WHAT to paste. When the user pushes back with "don't just suggest, share what to implement" or "put it all in the sheet", add a dedicated **implementation tab** to the existing deliverable (not a new file, not a chat wall of text): minimal columns only — URL, the exact new value(s) to paste (title, meta, heading text, JSON-LD), and the length/validation columns — with every reasoning/current-state/why column stripped out. Name the tab for the priority it belongs to (e.g. "P1 Titles & Metas") and put it first so it's the first thing opened. Keep the full reasoning version as a separate tab/file for context. Re-run the relevant quality gate (e.g. `meta`) against the new tab before calling it done.
+
+## Excel/Word file locked by the user's own Excel/Word window
+Writing to a deliverable the user already opened to review fails with `PermissionError: [Errno 13] Permission denied` on `wb.save(path)` (openpyxl) or the docx equivalent — a `~$<filename>` lock file next to the target confirms this. Do not retry blindly or silently switch to a new filename: ask the user to close the open window, then retry the save once. This is expected mid-review behaviour, not a tool failure.
+
 ## Automation Tips
 Use `openpyxl` for Excel, `python-docx` for Word. Build data structures from stage JSON outputs, then render. Keep rendering logic separate from data extraction.
 

@@ -47,13 +47,15 @@ The method the team's seo-researcher used, written for one agent working in stag
 ## keyword-research
 
 1. Seeds: from the brief, the site's service/product pages, and GSC queries (if a baseline exists, read `gsc-queries.csv`).
-2. Expand with Keyword Planner (location set explicitly to the target market) or user exports. Record the location used.
+2. Expand with Keyword Planner (location set explicitly to the target market) or user exports. Record the location used. Pull volumes with `scripts/keyword_planner_pull.py`; reading rules (merged variants, country-wide near-me volumes, unreliable CPC, paid-only competition) are in `references/keyword-planner-volumes.md`. If Keyword Planner is connected after the stage was run without volumes, re-run the stage in place, re-gate, and revise any earlier priority the volumes contradict.
 3. Classify each keyword: intent (informational / commercial / transactional / navigational / local), funnel stage, and whether a SERP feature dominates (local pack, AI Overview, shopping, video).
-4. Competitor gap: find 3-5 real organic competitors from `web_search` / live checks for the core terms (not directories, unless directories dominate; then say so). List keywords they cover with a page that the site has no page for.
+4. Competitor gap: find 3-5 real organic competitors from `web_search` / live checks for the core terms (not directories, unless directories dominate; then say so). List keywords they cover with a page that the site has no page for. For a local business also take a market snapshot (Google Trends seasonality, YoY, rising related queries) and a competitor page comparison: recipe, script `scripts/trends_pull.py` and pitfalls in `references/market-snapshot-trends-and-competitors.md`.
 5. Build the **query-to-URL map** (mandatory), saved as `keyword-map.csv`:
    `keyword | volume (source) | intent | target URL | page exists? | current ranking URL (source) | cannibalization risk | action (keep / optimise / new page / consolidate)`
 6. **Do not recommend a new page until GSC query × page data shows no existing URL already serves the intent.** If GSC is unavailable, mark the recommendation "new page: unconfirmed, check GSC first".
 7. Group keywords into clusters with one primary keyword per URL.
+8. When the user says "high volume focus but include all volume types": list every tier (high / mid / low / long-tail, tagged in a `volume_tier` column) and sort and prioritise by volume; never drop low-volume rows, never let them lead. Pull Semrush (user's Chrome tab) and Keyword Planner into separate volume columns. Define the tier cut-offs for the niche in the report (e.g. High 500+, Mid 100-499, Low 10-99, Long-tail <10 or GSC-only) and build the high-volume shortlist only from non-navigational terms; official-portal searches and second-language demand are handled per `references/keyword-planner-volumes.md`.
+9. Map every keyword to a target URL against the site's real inventory: read `sitemap.xml` and HTTP-check the target URLs first, so `page exists?` and the action (optimise / recreate a URL that ranked in GSC and now 404s / new page / new article) are facts, not guesses. Put a `priority` column (P1 = high-volume, non-navigational, in the focus markets) and build the Excel with sheets: shortlist, all keywords, official-portal terms, one per focus market, backlog markets, competitor keywords.
 
 ## competitor-gap (when run as its own stage)
 
@@ -80,3 +82,7 @@ Same as keyword-research steps 4-6, plus per competitor: the page that ranks, it
 ## Hand-off to the next stage
 
 Your `report.json` findings and the CSVs are the only things the next stage sees. Name columns clearly, keep one row per keyword or page, and list every output file in `artifacts`.
+- Google Trends in the browser returns 429 from automation IPs; use `scripts/trends_pull.py` instead and treat all Trends numbers as relative, never as volume.
+- A competitor or client page whose title is "One moment, please..." (HTTP 200) is a host bot-check, not content: exclude it from comparisons and record it as blocked.
+- Build `report.json`/`report.md` from a script that reads the saved CSVs, but type-check every count written in prose ("40 queries", "5 of 12 phrases") against the data before gating: hard-coded numbers drift when the data is re-cut, and the gate does not catch them.
+- Never make the user approve the same thing repeatedly (Chrome debug prompts, folder questions): batch the work over one persistent connection and ask each question once.
