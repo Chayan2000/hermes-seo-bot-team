@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "setup_claude_code.py")
@@ -32,6 +33,31 @@ class ExtractPrompt(unittest.TestCase):
         self.assertIn("You are seo-pilot", text)
         self.assertIn("## Gate commands", text)
         self.assertNotIn("fallback_providers", text)
+
+
+class ProjectsHome(unittest.TestCase):
+    CONFIG = scc.PILOT_CONFIG.read_text(encoding="utf-8")
+
+    def build(self, vault):
+        with mock.patch.dict(os.environ, {"OBSIDIAN_VAULT_PATH": vault}):
+            return scc.build_pilot_skill(self.CONFIG, "python", "skills")
+
+    def test_filled_from_environment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn(f"Projects home: {Path(folder).resolve().as_posix()}.", self.build(folder))
+
+    def test_not_set_means_ask(self):
+        text = self.build("")
+        self.assertIn("Projects home: not set.", text)
+        self.assertNotRegex(text, r"__[A-Z_]+__")
+
+    def test_every_bot_has_the_rule_and_no_personal_path(self):
+        configs = sorted(scc.PILOT_CONFIG.parent.parent.glob("*/config.yaml"))
+        self.assertEqual(len(configs), 7)
+        for path in configs:
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(text.count("__PROJECTS_HOME__"), 1, path)
+            self.assertNotRegex(text, r"MyBrain|[A-Z]:[\\/]", path)
 
 
 class OauthPath(unittest.TestCase):

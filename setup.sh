@@ -9,6 +9,8 @@
 #                             (default: python3, then python)
 #   GOOGLE_OAUTH_CLIENT_FILE  Path to your Google OAuth client_secret.json; written into
 #                             each specialist's and seo-pilot's .env if that .env has no value yet
+#   OBSIDIAN_VAULT_PATH       Folder where the bots keep every project (an Obsidian vault or any
+#                             folder; default: the value already in a Hermes .env, else they ask)
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -61,6 +63,19 @@ else
   echo "WARNING: no working Python found; configs will use plain 'python'. Set PYTHON and rerun."
 fi
 
+# --- Locate the projects home ------------------------------------------------
+VAULT="${OBSIDIAN_VAULT_PATH:-}"
+for env_file in "$HERMES_HOME/profiles/$PILOT/.env" "$HERMES_HOME/profiles/seo-coordinator/.env" "$HERMES_HOME/.env"; do
+  if [ -z "$VAULT" ] && [ -f "$env_file" ]; then
+    VAULT="$(sed -n 's/^OBSIDIAN_VAULT_PATH=//p' "$env_file" | tail -n1 | tr -d "\r\"'")"
+  fi
+done
+[ -n "$VAULT" ] && VAULT="$(to_mixed "$VAULT")"
+PROJECTS_HOME="${VAULT:-not set}"
+echo "Projects home:      $PROJECTS_HOME"
+# Escape the characters sed treats specially in a replacement.
+PROJECTS_HOME_SED="$(printf '%s' "$PROJECTS_HOME" | sed 's/[\\&|]/\\&/g')"
+
 echo
 echo "=== 1. hermes-seo plugin (reference SEO skills) ==="
 hermes plugins install hermes-seo --force || echo "  (install failed or already present: check 'hermes plugins list')"
@@ -90,7 +105,9 @@ for p in "${BOTS[@]}"; do
     cp "$dest/config.yaml" "$dest/config.yaml.bak-$STAMP"
   fi
   # The repo stores 'command: python'; pin this device's interpreter.
-  sed "s|^    command: python\$|    command: $PYTHON_ABS|" "profiles/$p/config.yaml" > "$dest/config.yaml"
+  sed -e "s|^    command: python\$|    command: $PYTHON_ABS|" \
+      -e "s|__PROJECTS_HOME__|$PROJECTS_HOME_SED|g" \
+      "profiles/$p/config.yaml" > "$dest/config.yaml"
   echo "  $p: config.yaml installed (previous copy kept as config.yaml.bak-$STAMP if one existed)"
 done
 # The pilot's prompt names the gate script by absolute path: fill in Python and the Hermes home.
@@ -100,6 +117,7 @@ mkdir -p "$dest"
 sed -e "s|^    command: python\$|    command: $PYTHON_ABS|" \
     -e "s|__PYTHON__|$PYTHON_ABS|g" \
     -e "s|__HERMES_HOME__|$HERMES_HOME_MIXED|g" \
+    -e "s|__PROJECTS_HOME__|$PROJECTS_HOME_SED|g" \
     "profiles/$PILOT/config.yaml" > "$dest/config.yaml"
 echo "  $PILOT: config.yaml installed"
 
@@ -148,6 +166,16 @@ for p in "${BOTS[@]}" "$PILOT"; do
     echo "  $p/.env created from template: EDIT IT with real keys"
   fi
 done
+if [ -n "$VAULT" ]; then
+  for p in "${BOTS[@]}" "$PILOT"; do
+    env_file="$HERMES_HOME/profiles/$p/.env"
+    # Keep an existing value unless a folder was passed for this run.
+    [ -z "${OBSIDIAN_VAULT_PATH:-}" ] && grep -qE '^OBSIDIAN_VAULT_PATH=.+' "$env_file" && continue
+    sed -i.bak '/^OBSIDIAN_VAULT_PATH=/d' "$env_file" && rm -f "$env_file.bak"
+    printf '\nOBSIDIAN_VAULT_PATH=%s\n' "$VAULT" >> "$env_file"
+    echo "  $p/.env: OBSIDIAN_VAULT_PATH set"
+  done
+fi
 if [ -n "${GOOGLE_OAUTH_CLIENT_FILE:-}" ]; then
   oauth="$(to_mixed "$GOOGLE_OAUTH_CLIENT_FILE")"
   for p in "${SPECIALISTS[@]}" "$PILOT"; do

@@ -67,6 +67,15 @@ python setup_claude_code.py --oauth-client "/path/to/client_secret.json"
 
 For Hermes, set `GOOGLE_OAUTH_CLIENT_FILE` instead, as shown in its section.
 
+**Keep every project in one folder (optional).** Set `OBSIDIAN_VAULT_PATH` when
+you run any of the installers, for example
+`OBSIDIAN_VAULT_PATH="/path/to/vault" python setup_claude_code.py` (in
+PowerShell, run `$env:OBSIDIAN_VAULT_PATH="C:/path/to/vault"` first). It can be an
+Obsidian vault or any other folder. The bots then save each project in the
+client's folder there and stop asking where to save. If you ask for files
+somewhere else, they put an extra copy there. Set it each time you rerun a Python
+installer; `setup.sh` remembers it.
+
 ### 4. Use it
 
 Restart the tool, open a folder for your client and type a site and a goal:
@@ -77,8 +86,8 @@ Restart the tool, open a folder for your client and type a site and a goal:
 /seo-pilot example.com rewrite titles and meta descriptions for the service pages
 ```
 
-1. It replies with a numbered plan and suggests a working folder. Approve or
-   change them.
+1. It replies with a numbered plan and the working folder. Approve or change
+   them.
 2. It does one stage at a time, saves the files, and gives you a short summary.
    Say `go` for the next stage, or tell it what to change.
 3. At the end you get a client summary (Word) and an action list (Excel).
@@ -159,6 +168,7 @@ moves the whole team to Haiku, then to NVIDIA, at once.
 6. **Folders**: for each project the coordinator agrees a reports folder (final
    Excel/Word deliverables only) and a working folder; each specialist saves its
    files in `<working folder>/<its profile name>/`.
+   With `OBSIDIAN_VAULT_PATH` set, both are inside that folder.
 7. **Workflow templates**: Full Site Audit, Parallel Initial Analysis, New Page
    Launch, Content Refresh, Local SEO Campaign
    (`skills/seo/seo-workflow-orchestrator/SKILL.md`).
@@ -226,6 +236,8 @@ The script:
   ones;
 - creates each profile's `.env` from `.env.example` and fills in
   `GOOGLE_OAUTH_CLIENT_FILE` if you passed it;
+- writes `OBSIDIAN_VAULT_PATH`, if set, into every bot's instructions as the
+  folder for all projects;
 - prints the manual steps that remain: API keys, connecting Claude/OpenAI once,
   restarting the gateway, verification commands, and recreating the group chat
   (Hermes groups are UI-only, with no CLI import).

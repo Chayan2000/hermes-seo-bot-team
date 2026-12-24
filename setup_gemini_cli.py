@@ -56,7 +56,7 @@ HEADER = """\
 ## First reply: do this before anything else
 
 1. Activate the seo-pilot-workflow skill with the activate_skill tool and read it. Do not answer from memory or from this text alone. If that fails, tell the user it failed and stop.
-2. Pick the matching workflow template there and reply with: the numbered stage plan, a suggested absolute working folder for the user to confirm (never assume the current folder), and anything you need from them.
+2. Pick the matching workflow template there and reply with: the numbered stage plan, the working folder (inside the projects home if one is set; otherwise suggest an absolute one for the user to confirm, never assume the current folder), and anything you need from them.
 3. End your turn. Create no files and start no stage until the user approves the plan and the folder. Missing page content or Search Console access is not a reason to skip the plan: say which stage it affects.
 
 Before each later stage, activate that stage's skill the same way.

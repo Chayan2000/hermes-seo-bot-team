@@ -89,6 +89,12 @@ def extract_system_prompt(config_text):
     return "\n".join(body) + "\n"
 
 
+def projects_home():
+    """Folder where seo-pilot keeps every project, or "not set" (then it asks the user)."""
+    folder = os.environ.get("OBSIDIAN_VAULT_PATH", "").strip()
+    return Path(folder).expanduser().resolve().as_posix() if folder else "not set"
+
+
 def build_pilot_skill(config_text, python, skills_dir, header=None, request="$ARGUMENTS"):
     """Build the /seo-pilot SKILL.md. setup_antigravity.py passes its own header and request."""
     if header is None:
@@ -98,7 +104,7 @@ def build_pilot_skill(config_text, python, skills_dir, header=None, request="$AR
     prompt = prompt.replace(
         "__HERMES_HOME__/profiles/seo-pilot/skills/seo/seo-quality-gates/scripts/check_report.py",
         gate_script,
-    ).replace("__PYTHON__", Path(python).as_posix())
+    ).replace("__PYTHON__", Path(python).as_posix()).replace("__PROJECTS_HOME__", projects_home())
     left = sorted(set(re.findall(r"__[A-Z_]+__", prompt)))
     if left:
         raise ValueError("unfilled placeholders in seo-pilot's prompt: " + ", ".join(left))
