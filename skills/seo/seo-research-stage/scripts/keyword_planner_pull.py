@@ -67,8 +67,9 @@ def main():
         rows.append({"keyword": m["keyword"], "kp_avg_monthly_searches": int(m["avg_monthly_searches"]), "kp_competition": m.get("competition"),
                      "kp_competition_index": m.get("competition_index"), "kp_low_cpc_as_returned": m.get("low_cpc_usd"), "kp_high_cpc_as_returned": m.get("high_cpc_usd"), **mv})
     if rows:
+        fields = list(dict.fromkeys(k for r in rows for k in r))  # a keyword with no data has no month columns
         with open(os.path.join(out, f"keyword-planner-{cc.lower()}.csv"), "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+            w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
     returned = {r["keyword"].lower() for r in rows}
     print(len(rows), "rows for", len(kws), "keywords; no row for:", [k for k in kws if k.lower() not in returned])
     if seeds:

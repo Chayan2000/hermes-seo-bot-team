@@ -123,7 +123,7 @@ class Scripts(unittest.TestCase):
             "    else:\n"
             "        d = {'ideas': [{'keyword': 'idea'}]} if m['params']['name'] == 'get_keyword_ideas' else {'metrics': [\n"
             "            {'keyword': k, 'avg_monthly_searches': 50, 'monthly_search_volumes':\n"
-            "             [{'month': 'JANUARY', 'year': 2026, 'monthly_searches': 40}]} for k in a['keywords'] if k != 'missing']}\n"
+            "             [] if k == 'widget 0' else [{'month': 'JANUARY', 'year': 2026, 'monthly_searches': 40}]} for k in a['keywords'] if k != 'missing']}\n"
             "        res = {'content': [{'text': json.dumps(d)}]}\n"
             "    print(json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': res}), flush=True)\n", encoding="utf-8")
         words = self.tmp / "words.txt"
@@ -133,7 +133,8 @@ class Scripts(unittest.TestCase):
                 KEYWORD_PLANNER_MCP=f'"{sys.executable}" "{server}"')
         self.assertEqual(r.returncode, 0, r.stderr)
         rows = list(csv.DictReader((self.tmp / "kp" / "keyword-planner-gb.csv").read_text(encoding="utf-8").splitlines()))
-        self.assertEqual((len(rows), rows[0]["kp_avg_monthly_searches"], rows[0]["Jan-2026"]), (24, "50", "40"))
+        self.assertEqual((len(rows), rows[1]["kp_avg_monthly_searches"], rows[1]["Jan-2026"]), (24, "50", "40"))
+        self.assertEqual(rows[0]["Jan-2026"], "")  # the first keyword has no monthly data
         self.assertIn("['missing']", r.stdout)
         self.assertIn("1 ideas saved", r.stdout)
         r = run(script, words, self.tmp / "kp", "GB", KEYWORD_PLANNER_MCP="")
