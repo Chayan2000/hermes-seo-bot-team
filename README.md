@@ -187,6 +187,12 @@ its inputs, process and outputs).
   coordinator's planning, gates and synthesis, and has the same workflow
   templates (full audit, kickoff, new page, refresh, local SEO, and more), run
   as stages in order.
+- **Guides for common jobs**: the pilot's skills also hold step-by-step guides in
+  their `references/` folders: editing a WordPress or Contentful site, developer
+  handover, comparing a monthly plan with a work log, checks before delivery,
+  writing blogs and service pages, alt text and internal links, Google Business
+  Profile services, sites that block crawlers, and reading Search Console, GA4 or
+  Semrush through your own signed-in Chrome.
 - **Model**: Claude Opus 5.6 (`claude-opus-5-6`), then Claude Sonnet 5.6, Claude
   Haiku 5.5, NVIDIA Nemotron 3 Ultra and GPT-5.6 Terra as fallbacks.
 - **How it works**: `skills/seo/seo-pilot-workflow/SKILL.md`. Each project gets
@@ -381,6 +387,10 @@ the vault.
   (`report` for report JSON, `meta` for title/meta sheets). Standard library
   only, plus `openpyxl` for `.xlsx`. Tests are in `tests/`:
   `python -m unittest discover -s tests`.
+- `skills/seo/*/scripts/`: helpers the pilot runs for those guides. Some need
+  extra Python packages: `python -m pip install websockets pandas python-docx`
+  (`websockets` for the Chrome scripts, `pandas` for the crawl and index checks,
+  `python-docx` for Word files).
 - `scripts/chats_to_obsidian.py`: saves chats to an Obsidian vault (see above).
 - `evals/`: team-vs-pilot test tasks and scorecard.
 - `.env.example`: template for the per-profile secrets.

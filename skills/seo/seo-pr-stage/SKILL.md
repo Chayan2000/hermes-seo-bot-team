@@ -30,6 +30,10 @@ Referring domains by type (directories, news, industry, local, spam), anchor tex
 3. Save `citations.csv`: `directory | listing URL | found? | name | address | phone | website | matches official NAP? | issue`.
 4. Findings: inconsistent NAP, duplicates, missing high-value listings, with the listing URLs as evidence.
 
+## Google Business Profile services
+
+To check which services are posted and which are missing, follow `references/gbp-services.md`: read the live list first, compare it with the keyword list and service pages, then propose text.
+
 ## link-gap and pr-angles
 
 1. Competitors: from an earlier keyword stage or `web_search` for the core terms.
