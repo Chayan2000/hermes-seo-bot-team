@@ -334,6 +334,23 @@ confirm what it installs. Then restart Gemini CLI, open any folder and type
   both installers after a change, because Codex's copies win, and run
   `gemini skills disable seo-pilot` to hide Codex's version of the command.
 
+## Saving chats to Obsidian (optional)
+
+`scripts/chats_to_obsidian.py` saves every Hermes chat as a Markdown note in
+your vault: `Chats/<Project>/<date> <title>.md`, plus an index per project. It
+only reads the Hermes databases, removes keys and passwords it recognises, and
+leaves out raw tool results.
+
+1. Set `OBSIDIAN_VAULT_PATH` in the main Hermes `.env`.
+2. Copy the script to the `scripts/` folder in your Hermes home.
+3. Schedule it:
+   `hermes cron create "every 5m" --name "Save chats" --no-agent --script chats_to_obsidian.py --deliver local`
+
+Chats follow the project they are filed under in the Hermes app. To sort the
+others by keyword, add a `chats_to_obsidian.json` to your Hermes home; the top of
+the script shows the format. If a run fails, `Chats/BACKUP PROBLEM.md` appears in
+the vault.
+
 ## Files
 
 - `profiles/<bot>/config.yaml`: model, fallback chain, system prompt, MCP
@@ -352,6 +369,7 @@ confirm what it installs. Then restart Gemini CLI, open any folder and type
   (`report` for report JSON, `meta` for title/meta sheets). Standard library
   only, plus `openpyxl` for `.xlsx`. Tests are in `tests/`:
   `python -m unittest discover -s tests`.
+- `scripts/chats_to_obsidian.py`: saves chats to an Obsidian vault (see above).
 - `evals/`: team-vs-pilot test tasks and scorecard.
 - `.env.example`: template for the per-profile secrets.
 - `setup.sh`: restore script for a new device.
